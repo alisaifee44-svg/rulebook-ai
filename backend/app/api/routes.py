@@ -49,7 +49,11 @@ async def ask(request: AskRequest):
 
     pipeline = get_pipeline()
     try:
-        response = pipeline.ask(question)
+        response = pipeline.ask(
+            question,
+            context=request.context,
+            question_number=len(request.context) + 1 if request.context else 1,
+        )
         return response
     except Exception as e:
         logger.exception(f"Error processing question: {e}")

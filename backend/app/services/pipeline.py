@@ -10,13 +10,15 @@ import os
 from pathlib import Path
 from typing import Optional, List
 
-from app.models.schemas import AskResponse
+from app.models.schemas import AskResponse, ConfidenceBreakdown, ConversationTurn
 from app.services.ingestion import ingest_documents
 from app.services.chunking import chunk_documents
 from app.services.embeddings import EmbeddingProvider, build_embedding_provider
 from app.services.retrieval import VectorIndex, RetrievalService
 from app.services.contradiction import find_conflict_candidates, build_conflict_details
 from app.services.llm import LLMProvider, build_llm_provider
+from app.services.query_expansion import expand_query
+from app.services.suggestions import generate_suggestions
 
 logger = logging.getLogger(__name__)
 
@@ -88,7 +90,12 @@ class RulebookPipeline:
             "documents": len(set(c.document_id for c in self.index.chunks)),
         }
 
-    def ask(self, question: str) -> AskResponse:
+    def ask(
+        self,
+        question: str,
+        context: Optional[List[ConversationTurn]] = None,
+        question_number: int = 1,
+    ) -> AskResponse:
         """
         Main Q&A pipeline.
         Returns a structured AskResponse with evidence, conflicts, and answer.
@@ -104,19 +111,24 @@ class RulebookPipeline:
                 conflicts=[],
                 warning="System not initialized.",
                 llm_provider=self.llm_provider_name,
+                question_number=question_number,
             )
 
-        # ── Step 1: Retrieve evidence ──────────────────────────────────
+        # ── Step 1: Expand the query with domain synonyms (improves recall) ──
+        expanded_query, expanded_terms = expand_query(question)
+        retrieval_query = expanded_query  # use expanded query for embedding
+
+        # ── Step 2: Retrieve evidence ──────────────────────────────────
         top_k = int(os.getenv("TOP_K", "5"))
-        evidence = self.retrieval_service.retrieve(question, top_k=top_k)
+        evidence = self.retrieval_service.retrieve(retrieval_query, top_k=top_k)
         evidence_sufficient = self.retrieval_service.is_evidence_sufficient(evidence)
 
-        # ── Step 2: Detect contradiction candidates ────────────────────
+        # ── Step 3: Detect contradiction candidates ────────────────────
         # Only check top evidence for contradictions
         top_evidence = evidence[:5]
         conflict_candidates = find_conflict_candidates(top_evidence)
 
-        # ── Step 3: LLM reasoning over evidence ───────────────────────
+        # ── Step 4: LLM reasoning over evidence ───────────────────────
         llm_result = self.llm_provider.analyze(
             question=question,
             evidence=evidence,
@@ -124,7 +136,7 @@ class RulebookPipeline:
             evidence_sufficient=evidence_sufficient,
         )
 
-        # ── Step 4: Parse LLM result (with validation) ─────────────────
+        # ── Step 5: Parse LLM result (with validation) ─────────────────
         response_type = llm_result.get("response_type", "INSUFFICIENT")
         if response_type not in ("SUPPORTED", "CONFLICTING", "INSUFFICIENT"):
             response_type = "INSUFFICIENT"
@@ -141,7 +153,7 @@ class RulebookPipeline:
             llm_analysis=llm_conflicts_raw if llm_conflicts_raw else None,
         )
 
-        # ── Step 5: Final override checks ──────────────────────────────
+        # ── Step 6: Final override checks ──────────────────────────────
         # If LLM says SUPPORTED but we have conflicts → upgrade to CONFLICTING
         if response_type == "SUPPORTED" and conflicts:
             response_type = "CONFLICTING"
@@ -152,16 +164,37 @@ class RulebookPipeline:
             answer = "Insufficient evidence in the provided rulebook."
             confidence = max(0.1, confidence - 0.3)
 
+        # ── Step 7: Compute multi-dimensional confidence breakdown ──────
+        top_sim = evidence[0].similarity if evidence else 0.0
+        consistency = max(0.0, 1.0 - 0.25 * len(conflicts))
+        strong_evidence = [e for e in evidence if e.similarity >= 0.5]
+        coverage = min(1.0, len(strong_evidence) / 5.0)
+        overall = round(confidence, 3)
+        breakdown = ConfidenceBreakdown(
+            retrieval=round(top_sim, 3),
+            consistency=round(consistency, 3),
+            coverage=round(coverage, 3),
+            overall=overall,
+        )
+
+        # ── Step 8: Generate follow-up suggestions ─────────────────────
+        suggestions = generate_suggestions(evidence, response_type, question)
+
         return AskResponse(
             question=question,
             response_type=response_type,
             answer=answer,
             explanation=explanation,
-            confidence=round(confidence, 3),
+            confidence=overall,
+            confidence_breakdown=breakdown,
             evidence=evidence,
             conflicts=conflicts,
             warning=warning,
             llm_provider=self.llm_provider_name,
+            expanded_query=expanded_query if expanded_terms else None,
+            expanded_terms=expanded_terms,
+            suggestions=suggestions,
+            question_number=question_number,
         )
 
     @property

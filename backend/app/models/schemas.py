@@ -51,10 +51,30 @@ class ConflictDetail(BaseModel):
     precedence_rule: Optional[str] = None
 
 
+# ──────────────────────── Confidence Breakdown ────────────────────────
+
+class ConfidenceBreakdown(BaseModel):
+    """Three distinct confidence dimensions, plus the headline overall score."""
+    retrieval: float   # How well evidence matched the query (top similarity)
+    consistency: float # 1.0 if no conflicts; lower when contradictions detected
+    coverage: float    # Breadth — how many strong evidence pieces were found
+    overall: float     # Weighted combination (headline number)
+
+
+# ──────────────────────── Conversation History ──────────────────────────
+
+class ConversationTurn(BaseModel):
+    """A single Q&A turn for conversation context."""
+    question: str
+    answer: str
+    response_type: str
+
+
 # ──────────────────────── API Request / Response ───────────────────────
 
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
+    context: Optional[List[ConversationTurn]] = None  # Last N turns for context
 
 
 ResponseType = Literal["SUPPORTED", "CONFLICTING", "INSUFFICIENT"]
@@ -66,10 +86,18 @@ class AskResponse(BaseModel):
     answer: str
     explanation: str
     confidence: float
+    confidence_breakdown: Optional[ConfidenceBreakdown] = None
     evidence: List[EvidenceItem]
     conflicts: List[ConflictDetail] = []
     warning: Optional[str] = None
     llm_provider: str = "mock"
+    # Query expansion — terms added to the query before retrieval to improve recall
+    expanded_query: Optional[str] = None
+    expanded_terms: List[str] = []
+    # Suggestions — follow-up questions based on retrieved topics
+    suggestions: List[str] = []
+    # Conversation metadata
+    question_number: int = 1
 
 
 class HealthResponse(BaseModel):

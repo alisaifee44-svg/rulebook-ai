@@ -455,5 +455,62 @@ class TestAPI:
             assert data["confidence"] < 0.7
 
 
+# ──────────────────── QUERY EXPANSION TESTS ──────────────────────────────
+
+class TestQueryExpansion:
+
+    def test_known_term_triggers_expansion(self):
+        from app.services.query_expansion import expand_query
+        expanded, terms = expand_query("What attendance percentage is required?")
+        assert len(terms) > 0, "Expected expansion for 'attendance' / 'percentage'"
+
+    def test_no_expansion_for_unknown_terms(self):
+        from app.services.query_expansion import expand_query
+        expanded, terms = expand_query("What is the university's cryptocurrency investment policy?")
+        assert terms == []
+        assert expanded == "What is the university's cryptocurrency investment policy?"
+
+    def test_expansion_capped_at_five_terms(self):
+        from app.services.query_expansion import expand_query
+        # Query touching many synonym groups at once
+        _, terms = expand_query("attendance fee scholarship hostel library probation misconduct grievance")
+        assert len(terms) <= 5
+
+    def test_expanded_query_contains_original(self):
+        from app.services.query_expansion import expand_query
+        question = "What is the minimum attendance for exams?"
+        expanded, terms = expand_query(question)
+        assert expanded.startswith(question), "Expanded query must start with the original question"
+
+    def test_expanded_query_contains_added_terms(self):
+        from app.services.query_expansion import expand_query
+        question = "What is the minimum attendance for exams?"
+        expanded, terms = expand_query(question)
+        for term in terms:
+            assert term in expanded
+
+    def test_no_duplicate_terms_added(self):
+        from app.services.query_expansion import expand_query
+        # 'attendance' is already in the query, so it should not be re-added
+        _, terms = expand_query("What is the attendance policy?")
+        assert "attendance" not in terms
+
+    def test_pipeline_returns_expanded_terms(self):
+        """Pipeline ask() should include expanded_terms in its AskResponse."""
+        from fastapi.testclient import TestClient
+        from app.main import app
+        client = TestClient(app)
+        response = client.post("/api/ask", json={
+            "question": "What attendance percentage is required for examination eligibility?"
+        })
+        assert response.status_code == 200
+        data = response.json()
+        # expanded_terms must be present in the response (may be empty list, but field exists)
+        assert "expanded_terms" in data
+        assert isinstance(data["expanded_terms"], list)
+        # This query should trigger expansion on 'attendance'/'percentage'/'examination'
+        assert len(data["expanded_terms"]) > 0, "Expected expansion terms for policy-rich query"
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

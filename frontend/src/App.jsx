@@ -1,48 +1,26 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useCallback } from 'react'
 import axios from 'axios'
 import EvidenceCard from './components/EvidenceCard'
 import ConflictMap from './components/ConflictMap'
 import ResponseBadge from './components/ResponseBadge'
 import ConflictDetail from './components/ConflictDetail'
+import ConfidenceRing from './components/ConfidenceRing'
+import ConfidenceBreakdown from './components/ConfidenceBreakdown'
+import RelatedQuestions from './components/RelatedQuestions'
+import HistorySidebar from './components/HistorySidebar'
+import QueryExpansionBadge from './components/QueryExpansionBadge'
+import useSessionHistory from './hooks/useSessionHistory'
 
 const API_BASE = '/api'
 
 const DEMO_QUESTIONS = [
-  {
-    label: '📋 Normal answer — attendance requirement',
-    question: 'What attendance percentage is required for examination eligibility?',
-    type: 'supported',
-  },
-  {
-    label: '⚠️ Contradiction — medical exemption attendance',
-    question: 'I have 68% attendance and an approved medical condition. Can I appear for the examination?',
-    type: 'conflicting',
-  },
-  {
-    label: '⚠️ Contradiction — supplementary exam fee',
-    question: 'What is the fee for registering for a supplementary examination?',
-    type: 'conflicting',
-  },
-  {
-    label: '❓ Unknown — cousin wedding',
-    question: "Can I miss my exam because of my cousin's wedding?",
-    type: 'insufficient',
-  },
-  {
-    label: '📚 Library borrowing limit',
-    question: 'How many books can an undergraduate student borrow from the library?',
-    type: 'supported',
-  },
-  {
-    label: '🏠 Hostel curfew time',
-    question: 'What is the curfew time for hostel students on weekdays?',
-    type: 'supported',
-  },
-  {
-    label: '❓ Unknown — laptop repair extension',
-    question: 'Can I get an assignment extension because my laptop broke?',
-    type: 'insufficient',
-  },
+  { label: '📋 Attendance requirement',      question: 'What attendance percentage is required for examination eligibility?',                         type: 'supported'    },
+  { label: '⚠️ Medical exemption conflict',  question: 'I have 68% attendance and an approved medical condition. Can I appear for the examination?',  type: 'conflicting'  },
+  { label: '⚠️ Supplementary exam fee',      question: 'What is the fee for registering for a supplementary examination?',                            type: 'conflicting'  },
+  { label: '❓ Cousin wedding excuse',        question: "Can I miss my exam because of my cousin's wedding?",                                           type: 'insufficient' },
+  { label: '📚 Library borrowing limit',     question: 'How many books can an undergraduate student borrow from the library?',                         type: 'supported'    },
+  { label: '🏠 Hostel curfew time',          question: 'What is the curfew time for hostel students on weekdays?',                                     type: 'supported'    },
+  { label: '❓ Laptop repair extension',     question: 'Can I get an assignment extension because my laptop broke?',                                    type: 'insufficient' },
 ]
 
 export default function App() {
@@ -51,8 +29,14 @@ export default function App() {
   const [response, setResponse] = useState(null)
   const [error, setError] = useState(null)
   const [stats, setStats] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [currentHistoryIndex, setCurrentHistoryIndex] = useState(-1)
+  const [toast, setToast] = useState(null)
+
   const textareaRef = useRef(null)
   const resultRef = useRef(null)
+
+  const { history, addEntry, clearHistory, sessionStats } = useSessionHistory()
 
   // Fetch stats on mount
   useEffect(() => {
@@ -61,17 +45,35 @@ export default function App() {
       .catch(() => {})
   }, [])
 
-  const handleAsk = async (q = question) => {
+  const showToast = (msg) => {
+    setToast(msg)
+    setTimeout(() => setToast(null), 2500)
+  }
+
+  // Build conversation context from history (last 2 turns)
+  const buildContext = () =>
+    history.slice(0, 2).map(h => ({
+      question: h.question,
+      answer: h.answer,
+      response_type: h.response_type,
+    })).reverse()
+
+  const handleAsk = useCallback(async (q = question) => {
     const trimmed = q.trim()
     if (!trimmed || loading) return
     setQuestion(trimmed)
     setLoading(true)
     setResponse(null)
     setError(null)
+    setCurrentHistoryIndex(-1)
 
     try {
-      const res = await axios.post(`${API_BASE}/ask`, { question: trimmed })
+      const res = await axios.post(`${API_BASE}/ask`, {
+        question: trimmed,
+        context: buildContext(),
+      })
       setResponse(res.data)
+      addEntry(res.data)
       setTimeout(() => {
         resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 100)
@@ -81,7 +83,7 @@ export default function App() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [question, loading, history])  // eslint-disable-line
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -93,7 +95,57 @@ export default function App() {
   const handleDemo = (demo) => {
     setQuestion(demo.question)
     handleAsk(demo.question)
-    textareaRef.current?.focus()
+  }
+
+  const handleSuggestion = (q) => {
+    setQuestion(q)
+    handleAsk(q)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleHistorySelect = (item, index) => {
+    setResponse(item)
+    setQuestion(item.question)
+    setCurrentHistoryIndex(index)
+    setSidebarOpen(false)
+    setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 100)
+  }
+
+  const handleExport = () => {
+    if (!response) return
+    const lines = [
+      `# Rulebook AI — Query Export`,
+      `**Question:** ${response.question}`,
+      `**Response Type:** ${response.response_type}`,
+      `**Confidence:** ${Math.round(response.confidence * 100)}%`,
+      ``,
+      `## Answer`,
+      response.answer,
+      ``,
+      `## Explanation`,
+      response.explanation,
+      ``,
+      `## Evidence (${response.evidence?.length ?? 0} passages)`,
+      ...(response.evidence ?? []).map((ev, i) =>
+        `### ${i + 1}. §${ev.section} — ${ev.section_title}\n> ${ev.text}\n\nSimilarity: ${Math.round(ev.similarity * 100)}%`
+      ),
+    ]
+    if (response.conflicts?.length) {
+      lines.push(`\n## Conflicts Detected`)
+      response.conflicts.forEach((c, i) => {
+        lines.push(`### Conflict ${i + 1}\n${c.explanation}`)
+      })
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `rulebook-ai-${Date.now()}.md`
+    a.click()
+    URL.revokeObjectURL(url)
+    showToast('📥 Exported as Markdown')
   }
 
   const getTypeClass = (type) => {
@@ -114,24 +166,77 @@ export default function App() {
     }
   }
 
+  // Highlight words: original question words + expanded terms
+  const highlightWords = [
+    ...(response?.expanded_terms ?? []),
+    ...(question.split(/\s+/).filter(w => w.length > 3)),
+  ]
+
   return (
-    <div className="app">
+    <div className={`app ${sidebarOpen ? 'sidebar-active' : ''}`}>
+      {/* ── History Sidebar ── */}
+      <HistorySidebar
+        history={history}
+        isOpen={sidebarOpen}
+        onToggle={() => setSidebarOpen(o => !o)}
+        onSelect={handleHistorySelect}
+        currentIndex={currentHistoryIndex}
+      />
+
+      {/* ── Toast ── */}
+      {toast && (
+        <div className="toast" id="toast-notification">{toast}</div>
+      )}
+
       {/* ── Header ── */}
       <header className="header">
         <div className="header-inner">
-          <div className="header-brand">
-            <div className="header-icon">📚</div>
-            <div>
-              <div className="header-title">University Rulebook Intelligence</div>
-              <div className="header-subtitle">Evidence-based policy assistant</div>
+          <div className="header-left">
+            <button
+              id="sidebar-toggle-btn"
+              className="sidebar-toggle"
+              onClick={() => setSidebarOpen(o => !o)}
+              aria-label="Toggle history sidebar"
+            >
+              <span className="sidebar-toggle-icon">☰</span>
+              {history.length > 0 && (
+                <span className="sidebar-toggle-badge">{history.length}</span>
+              )}
+            </button>
+            <div className="header-brand">
+              <div className="header-icon">📚</div>
+              <div>
+                <div className="header-title">University Rulebook Intelligence</div>
+                <div className="header-subtitle">Evidence-based policy assistant</div>
+              </div>
             </div>
           </div>
-          <div className="header-badges">
-            <span className="badge badge-demo">DEMO DATA</span>
-            {stats && (
-              <span className="badge">{stats.chunk_count} chunks · {stats.document_count} docs</span>
+
+          <div className="header-right">
+            {/* Session Stats mini-dashboard */}
+            {sessionStats.total > 0 && (
+              <div className="session-stats">
+                <div className="stat-pill">
+                  <span className="stat-pill-value">{sessionStats.total}</span>
+                  <span className="stat-pill-label">asked</span>
+                </div>
+                <div className="stat-pill">
+                  <span className="stat-pill-value" style={{ color: '#f59e0b' }}>{sessionStats.conflictCount}</span>
+                  <span className="stat-pill-label">conflicts</span>
+                </div>
+                <div className="stat-pill">
+                  <span className="stat-pill-value">{sessionStats.avgConfidence}%</span>
+                  <span className="stat-pill-label">avg conf.</span>
+                </div>
+              </div>
             )}
-            <span className="badge">RAG + Contradiction Detection</span>
+            <div className="header-badges">
+              <span className="badge badge-demo">DEMO DATA</span>
+              {stats && (
+                <span className="badge">{stats.chunk_count} chunks · {stats.document_count} docs</span>
+              )}
+              <span className="badge">RAG + Contradiction Detection</span>
+            </div>
           </div>
         </div>
       </header>
@@ -159,7 +264,7 @@ export default function App() {
           <div className="how-step">
             <div className="how-step-icon">🔍</div>
             <div className="how-step-title">Retrieve Evidence</div>
-            <div className="how-step-desc">Semantic search finds the most relevant rulebook passages using cosine similarity</div>
+            <div className="how-step-desc">Semantic search + query expansion finds the most relevant rulebook passages</div>
           </div>
           <div className="how-step">
             <div className="how-step-icon">⚡</div>
@@ -169,7 +274,7 @@ export default function App() {
           <div className="how-step">
             <div className="how-step-icon">📊</div>
             <div className="how-step-title">Show Evidence</div>
-            <div className="how-step-desc">Answer is generated with citations, similarity scores, and explicit uncertainty flags</div>
+            <div className="how-step-desc">Answer with citations, similarity scores, confidence breakdown and uncertainty flags</div>
           </div>
         </div>
 
@@ -205,6 +310,9 @@ export default function App() {
             </div>
           </div>
 
+          {/* Query Expansion Badge */}
+          <QueryExpansionBadge expandedTerms={response?.expanded_terms} />
+
           {/* Demo Questions */}
           <div className="demo-section">
             <div className="demo-label">Try these demo questions:</div>
@@ -228,7 +336,7 @@ export default function App() {
           <div className="loading-state">
             <div className="spinner" />
             <div className="loading-text">Retrieving evidence from rulebook…</div>
-            <div className="loading-steps">Embedding query → Cosine similarity → Contradiction analysis → LLM reasoning</div>
+            <div className="loading-steps">Query expansion → Embedding → Cosine similarity → Contradiction analysis → LLM reasoning</div>
           </div>
         )}
 
@@ -247,15 +355,23 @@ export default function App() {
         {/* ── Response ── */}
         {response && !loading && (
           <div className="response-container" ref={resultRef} id="response-panel">
-            {/* Header */}
+
+            {/* Response Header row */}
             <div className="response-header">
               <ResponseBadge type={response.response_type} />
-              <span className="confidence-pill">
-                Confidence: {(response.confidence * 100).toFixed(0)}%
-              </span>
-              <span className="provider-pill">
-                {response.llm_provider}
-              </span>
+              <span className="provider-pill">{response.llm_provider}</span>
+              {response.question_number > 1 && (
+                <span className="qnum-pill">Q#{response.question_number}</span>
+              )}
+              <div style={{ flex: 1 }} />
+              <button
+                id="export-btn"
+                className="export-btn"
+                onClick={handleExport}
+                title="Export as Markdown"
+              >
+                📥 Export
+              </button>
             </div>
 
             {/* Warning Banner */}
@@ -265,6 +381,12 @@ export default function App() {
                 {response.warning}
               </div>
             )}
+
+            {/* Confidence row: Ring + Breakdown */}
+            <div className="confidence-row">
+              <ConfidenceRing value={response.confidence} />
+              <ConfidenceBreakdown breakdown={response.confidence_breakdown} />
+            </div>
 
             {/* Answer Card */}
             <div className={`answer-card ${getTypeClass(response.response_type)}`}>
@@ -298,7 +420,12 @@ export default function App() {
                 <div className="section-label">🔎 EVIDENCE ({response.evidence.length} passages retrieved)</div>
                 <div className="evidence-grid">
                   {response.evidence.map((ev, i) => (
-                    <EvidenceCard key={ev.chunk_id} evidence={ev} rank={i + 1} />
+                    <EvidenceCard
+                      key={ev.chunk_id}
+                      evidence={ev}
+                      rank={i + 1}
+                      highlightWords={highlightWords}
+                    />
                   ))}
                 </div>
               </div>
@@ -328,6 +455,12 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* Related / Follow-up Questions */}
+            <RelatedQuestions
+              suggestions={response.suggestions}
+              onSelect={handleSuggestion}
+            />
           </div>
         )}
 

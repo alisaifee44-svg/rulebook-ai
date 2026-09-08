@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 
 function getSimilarityColor(score) {
   if (score >= 0.8) return '#10b981'
@@ -7,9 +7,37 @@ function getSimilarityColor(score) {
   return '#6b7280'
 }
 
-export default function EvidenceCard({ evidence, rank }) {
+/**
+ * Highlights occurrences of any of the given terms in `text`.
+ * Returns an array of React nodes (strings and <mark> elements).
+ */
+function highlightTerms(text, terms) {
+  if (!terms || terms.length === 0) return [text]
+
+  // Build a regex that matches any of the terms (case-insensitive)
+  const escaped = terms
+    .filter(t => t && t.length > 2)
+    .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  if (escaped.length === 0) return [text]
+
+  const pattern = new RegExp(`(${escaped.join('|')})`, 'gi')
+  const parts = text.split(pattern)
+
+  return parts.map((part, i) =>
+    pattern.test(part)
+      ? <mark key={i} className="evidence-highlight">{part}</mark>
+      : part
+  )
+}
+
+export default function EvidenceCard({ evidence, rank, highlightWords = [] }) {
   const simPercent = Math.round(evidence.similarity * 100)
   const simColor = getSimilarityColor(evidence.similarity)
+
+  const highlighted = useMemo(
+    () => highlightTerms(evidence.text, highlightWords),
+    [evidence.text, highlightWords]
+  )
 
   return (
     <div className="evidence-card" id={`evidence-${rank}`}>
@@ -45,7 +73,7 @@ export default function EvidenceCard({ evidence, rank }) {
         </div>
       </div>
       <div className="evidence-text">
-        "{evidence.text}"
+        "{highlighted}"
       </div>
       {evidence.source_url && (
         <div style={{ marginTop: 8, fontSize: 11, color: '#64748b' }}>
