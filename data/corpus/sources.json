@@ -1,0 +1,138 @@
+{
+  "note": "SYNTHETIC DEMO DATA — None of these documents represent official policy of any real university. They are created purely for the purpose of demonstrating an AI evidence-based question-answering system.",
+  "corpus_type": "SYNTHETIC",
+  "created_for": "University AI Developer Recruitment — Evidence-Based RAG Demo",
+  "documents": [
+    {
+      "document_id": "DUAP-2024-01",
+      "title": "Demo University Academic Attendance Policy",
+      "filename": "01_attendance_policy.md",
+      "format": "markdown",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      "key_topics": ["attendance", "examination eligibility", "medical exemption", "leave"],
+      "word_count_approx": 1350,
+      "intentional_contradictions": [
+        {
+          "id": "CONTRADICTION-001",
+          "section_a": "3.2",
+          "section_b": "7.4",
+          "description": "Section 3.2 sets the examination eligibility threshold at 75%. Section 7.4 allows students with approved medical exemptions to appear for examinations with attendance as low as 60%."
+        }
+      ]
+    },
+    {
+      "document_id": "DUER-2024-02",
+      "title": "Demo University Examination Rules and Regulations",
+      "filename": "02_examination_rules.md",
+      "format": "markdown",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "key_topics": ["examination conduct", "grading", "supplementary examinations", "re-evaluation", "fees", "academic misconduct"],
+      "word_count_approx": 1500,
+      "intentional_contradictions": [
+        {
+          "id": "CONTRADICTION-002",
+          "section_a": "9.1",
+          "section_b": "12.3",
+          "description": "Section 9.1 states the supplementary examination fee is Rs.500 per subject. Section 12.3 states the supplementary examination registration fee is Rs.750 per subject."
+        }
+      ]
+    },
+    {
+      "document_id": "DULM-2024-03",
+      "title": "Demo University Academic Leave and Misconduct Policy",
+      "filename": "03_leave_and_misconduct.txt",
+      "format": "plain text",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+      "key_topics": ["leave", "medical leave", "attendance", "academic misconduct", "plagiarism", "collusion"],
+      "word_count_approx": 1600,
+      "intentional_contradictions": [
+        {
+          "id": "CONTRADICTION-003",
+          "section_a": "2.2 + 4.4",
+          "section_b": "6.2",
+          "description": "Sections 2.2 and 4.4 state that medical leave days count as absences in the attendance register and do not alter the attendance percentage. Section 6.2 states that students with MERC-approved medical exemptions have those absent days excluded from the attendance denominator entirely."
+        }
+      ]
+    },
+    {
+      "document_id": "DUSC-2024-09",
+      "title": "Demo University Scholarship and Financial Aid Policy",
+      "filename": "04_scholarship_policy.md",
+      "format": "markdown",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7", "8"],
+      "key_topics": ["scholarships", "merit scholarship", "need-based aid", "fee waiver", "scholarship revocation"],
+      "word_count_approx": 900
+    },
+    {
+      "document_id": "DUHDG-2024-05",
+      "title": "Demo University Hostel, Disciplinary, and Grievance Policy",
+      "filename": "05_hostel_disciplinary_grievance.md",
+      "format": "markdown",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+      "key_topics": ["hostel", "curfew", "disciplinary rules", "ragging", "grievance"],
+      "word_count_approx": 1200
+    },
+    {
+      "document_id": "DUCLS-2024-07",
+      "title": "Demo University Course Registration, Library, and Student Societies",
+      "filename": "06_course_library_societies.md",
+      "format": "markdown",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7"],
+      "key_topics": ["course registration", "add/drop", "withdrawal", "library", "student societies", "specialization change"],
+      "word_count_approx": 1100
+    },
+    {
+      "document_id": "DUFS-2024-08",
+      "title": "Demo University Fee Structure and Payment Deadlines",
+      "filename": "07_fee_structure.txt",
+      "format": "plain text with tables",
+      "source_url": null,
+      "is_synthetic": true,
+      "synthetic_label": "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY",
+      "sections": ["1", "2", "3", "4", "5", "6", "7"],
+      "key_topics": ["tuition fees", "hostel fees", "late fees", "refund policy", "document fees"],
+      "word_count_approx": 700
+    }
+  ],
+  "summary_of_contradictions": [
+    {
+      "id": "CONTRADICTION-001",
+      "topic": "Attendance Threshold for Exam Eligibility",
+      "section_a": "DUAP-2024-01 §3.2",
+      "section_b": "DUAP-2024-01 §7.4",
+      "brief": "General rule requires 75% attendance; medical exemption clause allows 60%."
+    },
+    {
+      "id": "CONTRADICTION-002",
+      "topic": "Supplementary Examination Fee",
+      "section_a": "DUER-2024-02 §9.1",
+      "section_b": "DUER-2024-02 §12.3",
+      "brief": "Section 9.1 states Rs.500; Section 12.3 states Rs.750 for the same fee."
+    },
+    {
+      "id": "CONTRADICTION-003",
+      "topic": "Medical Leave and Attendance Calculation",
+      "section_a": "DULM-2024-03 §2.2 / §4.4",
+      "section_b": "DULM-2024-03 §6.2",
+      "brief": "Sections 2.2/4.4 say medical leave counts as absence; Section 6.2 says MERC-approved medical leave days are excluded from the denominator."
+    }
+  ]
+}

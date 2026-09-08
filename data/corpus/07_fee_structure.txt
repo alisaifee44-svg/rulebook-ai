@@ -1,0 +1,143 @@
+DEMO UNIVERSITY — FEE STRUCTURE AND PAYMENT DEADLINES
+Document: DUFS-2024-08
+Status: SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY
+Academic Year: 2024-2025
+
+========================================================
+SECTION 1 — TUITION FEES (Per Semester)
+========================================================
+
+Programme                        | Tuition Fee (INR)
+---------------------------------|------------------
+B.Tech (All Branches)            | 75,000
+B.Tech (Lateral Entry)           | 75,000
+M.Tech                           | 55,000
+MBA                              | 65,000
+MCA                              | 45,000
+BCA                              | 35,000
+B.Sc (All Branches)              | 28,000
+M.Sc                             | 32,000
+Ph.D (Full Time)                 | 20,000
+Ph.D (Part Time)                 | 15,000
+Diploma (Engineering)            | 22,000
+Diploma (Management)             | 25,000
+
+All fees above are exclusive of applicable government taxes and levies.
+
+========================================================
+SECTION 2 — OTHER MANDATORY FEES (Per Semester)
+========================================================
+
+Fee Component                        | Amount (INR)
+-------------------------------------|---------------
+Examination Form Fee                 | 300
+Student Activity Fee                 | 500
+Library Development Fee              | 400
+Sports and Cultural Fee              | 300
+Alumni Association Fee               | 200
+University Identity Card (new)       | 100
+University Identity Card (duplicate) | 200
+Health Insurance Fee                 | 750
+University Technology Fund           | 500
+TOTAL MANDATORY FEE (excl. tuition)  | 3,250
+
+========================================================
+SECTION 3 — HOSTEL FEES (Per Semester)
+========================================================
+
+See Hostel Policy (Document DUHDG-2024-05, Section 2) for hostel fee details.
+
+========================================================
+SECTION 4 — FEE PAYMENT DEADLINES AND PENALTIES
+========================================================
+
+All fees must be paid through the official university payment portal (UAMS) or through designated bank challans. Cash payments are accepted only at the university cashier counter during business hours (9:00 AM – 3:00 PM on working days).
+
+4.1 STANDARD PAYMENT DEADLINES
+
+Event                          | Deadline
+-------------------------------|---------------------------------------------
+Odd Semester Fees              | July 15 of each academic year
+Even Semester Fees             | January 15 of each academic year
+Late Registration Fee          | July 22 / January 22 (7 days after deadline)
+Supplementary Exam Fee         | As notified (typically 10 days after result)
+Hostel Fees                    | 10th day of semester (see Hostel Policy)
+Re-evaluation Application Fee  | Within 15 days of result publication
+
+4.2 LATE FEE POLICY
+
+Students who fail to pay tuition and mandatory fees by the standard deadline shall be charged a late fee as follows:
+
+Days After Deadline | Late Fee (INR)
+--------------------|---------------
+1 – 7 days          | 500 flat
+8 – 15 days         | 1,000 flat
+16 – 30 days        | 2,000 flat
+Beyond 30 days      | 3,000 flat + possible deregistration
+
+A student whose fees remain unpaid beyond 30 days after the deadline may be deregistered from the current semester. Deregistration does not constitute expulsion but does require re-registration and payment of all dues before the student can resume studies.
+
+4.3 FEE WAIVER APPLICATIONS
+
+Students who have been approved for a need-based fee waiver under the Scholarship Policy (Document DUSC-2024-09) must still complete the fee payment formalities by the standard deadline. The waiver amount is credited against the student's outstanding fee. If the waiver does not cover the full fee, the student is responsible for paying the balance by the deadline.
+
+4.4 REFUND POLICY
+
+Scenario                                    | Refund Percentage
+--------------------------------------------|-------------------
+Withdrawal before commencement of semester  | 100% (within 7 days of fee payment)
+Withdrawal within first 7 days of semester  | 80%
+Withdrawal within first 15 days of semester | 60%
+Withdrawal within first 30 days of semester | 40%
+Withdrawal after 30 days                    | No refund
+
+Examination form fees, identity card fees, and insurance fees are non-refundable under any circumstances.
+
+4.5 FAILED PAYMENT / BOUNCED CHEQUE
+
+Students whose payment fails (bounced cheque, failed online transaction) shall be charged a fee of ₹250 per failed transaction in addition to any applicable late fees. Repeated failures may result in restriction of payment methods available to the student.
+
+========================================================
+SECTION 5 — SCHOLARSHIPS AND ADJUSTMENTS
+========================================================
+
+5.1 Merit Scholarship Disbursement
+Merit scholarships (as per Document DUSC-2024-09) are disbursed by crediting 50% of the tuition fee directly to the student's UAMS account before the fee payment deadline. Students with approved merit scholarships must still pay the balance and all mandatory fees by the deadline.
+
+5.2 Government Scholarship Adjustments
+For students receiving government scholarships, the scholarship amount is credited after receipt of funds from the government. Students must pay fees by the standard deadline and will receive reimbursement once funds are received. The university does not grant extensions of the payment deadline pending receipt of government scholarship funds.
+
+5.3 Emergency Financial Assistance Disbursement
+Emergency financial assistance (per Document DUSC-2024-09, Section 6) is disbursed within ten working days of approval. Emergency assistance amounts are credited to the student's fee account.
+
+========================================================
+SECTION 6 — INTERNSHIP AND PLACEMENT FEES
+========================================================
+
+Students who participate in the university's campus placement programme must pay a Placement Processing Fee of ₹1,000 per academic year. This fee covers the cost of maintaining the placement database, coordinating with companies, and arranging placement drives. The fee is non-refundable whether or not the student is placed through the campus programme.
+
+Students who undertake internships that are part of their academic programme are not charged a separate fee. Students who undertake voluntary internships (not part of the academic programme) are not charged by the university for such internships but must follow the Internship Policy (Document DUINT-2024-10) for approval and reporting.
+
+========================================================
+SECTION 7 — CERTIFICATE AND DOCUMENT FEES
+========================================================
+
+Document                        | Fee (INR) | Processing Time
+--------------------------------|-----------|----------------
+Migration Certificate           | 500       | 10 working days
+Bonafide Certificate            | 50        | 2 working days
+Character Certificate           | 100       | 5 working days
+Official Transcript             | 200       | 5 working days
+Duplicate Degree Certificate    | 2,000     | 20 working days
+Gap Certificate                 | 150       | 3 working days
+Medium of Instruction Cert.     | 100       | 3 working days
+Fee Receipt (duplicate)         | 50        | 1 working day
+Attestation of Documents        | 100/doc   | 2 working days
+
+Fees listed above include one copy of the document. Additional copies are charged at 50% of the listed fee.
+
+Expedited processing (within 24 hours) is available for Bonafide, Fee Receipt, and Transcript documents at an additional charge of ₹100 per document.
+
+========================================================
+
+This document is SYNTHETIC DEMO DATA created for the purpose of demonstrating an AI evidence-based Q&A system. It does not represent the official fee structure of any real university.

@@ -1,0 +1,152 @@
+DEMO UNIVERSITY — ACADEMIC LEAVE AND MISCONDUCT POLICY
+Document: DULM-2024-03
+Status: SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY
+Last Revised: Academic Year 2024-2025
+
+========================================================
+PART I: ACADEMIC LEAVE POLICY
+========================================================
+
+Section 1 — Introduction
+
+The Academic Leave Policy of Demo University provides a framework for the granting of leave to students enrolled in all programmes. Leave is defined as any authorised or unauthorised absence from scheduled academic activities. While the university recognises that students may face personal, medical, or professional circumstances necessitating absence, it is essential that such absences be managed in a way that preserves academic integrity and does not disadvantage the student or the institution.
+
+This policy should be read in conjunction with the Attendance Policy (Document DUAP-2024-01) and the Examination Rules (Document DUER-2024-02).
+
+Section 2 — Categories of Leave
+
+2.1 Casual Leave
+Casual leave is granted for short, unforeseen personal circumstances. Students are entitled to a maximum of five (5) casual leave days per semester. Casual leave must be applied for through the UAMS within twenty-four hours of the absence.
+
+2.2 Medical Leave
+Medical leave is granted when a student is unable to attend academic activities due to illness or injury. A medical certificate from a registered medical practitioner must be submitted to support the application. Medical leave does not attract any special treatment under the attendance calculation formula. All absent days, including medically certified days, count as absences in the attendance register. Students are advised to plan accordingly.
+
+2.3 Maternity and Paternity Leave
+Female students who are pregnant may apply for maternity leave of up to ninety (90) calendar days. Male students whose spouses have given birth may apply for paternity leave of up to fifteen (15) calendar days. Leave under this section shall be approved by the Dean of Students upon submission of appropriate documentation. Maternity and paternity leave days are excluded from the attendance denominator calculation for the purposes of examination eligibility, provided the student applies for such exclusion before the end of the semester.
+
+2.4 Bereavement Leave
+A student who experiences the death of a parent, sibling, spouse, or child is entitled to bereavement leave of up to seven (7) working days. A student who experiences the death of a grandparent or first-degree uncle or aunt is entitled to bereavement leave of up to three (3) working days. Bereavement leave must be supported by a death certificate. Bereavement leave days are not excluded from the attendance calculation and are treated as ordinary absences for the purpose of examination eligibility.
+
+2.5 Study Leave for Competitive Examinations
+Students appearing for competitive examinations such as GATE, CAT, UPSC, or equivalent national-level examinations may apply for study leave of up to three (3) days per examination. Proof of admission card for the relevant examination must be submitted. Study leave is not excluded from the attendance calculation.
+
+2.6 Leave for Religious Observance
+Students may apply for leave to observe significant religious festivals or practices. Such leave is granted on a case-by-case basis by the concerned faculty member and shall not exceed two (2) days per semester. Leave for religious observance is not excluded from the attendance calculation.
+
+Section 3 — Leave Application Procedure
+
+3.1 Advance Application
+Wherever the absence is foreseeable, the student must apply for leave at least 48 hours in advance through the UAMS. The application must state the reason for absence, the expected duration, and the supporting documentation (if required).
+
+3.2 Retrospective Application
+For unforeseeable absences (such as sudden illness or family emergency), the student must submit the leave application through UAMS within twenty-four (24) hours of returning to the university. Retrospective applications submitted after this window will not be considered.
+
+3.3 Documentation
+Applications for medical leave, bereavement leave, maternity/paternity leave, and competitive examination leave must be supported by appropriate documentation. Casual and religious observance leave applications do not require documentation but must include a written reason. Submission of false documentation is treated as academic misconduct under Part II of this policy.
+
+Section 4 — Leave Sanctioning Authority
+
+4.1 Faculty-Level Sanction
+Leave of up to three (3) consecutive calendar days may be sanctioned by the student's faculty advisor or the concerned subject faculty.
+
+4.2 Head of Department Sanction
+Leave exceeding three (3) consecutive calendar days, up to a maximum of ten (10) calendar days, must be approved by the Head of Department.
+
+4.3 Dean of Students Sanction
+Leave exceeding ten (10) calendar days must be approved by the Dean of Students. Applications must be submitted in person, accompanied by all supporting documentation.
+
+4.4 Leave and Attendance
+Regardless of who sanctions the leave, all absent days are recorded in the attendance register. As stated in Section 2.2 and the Attendance Policy (Document DUAP-2024-01, Section 4.2), approved leave does not reduce the number of required sessions or alter the attendance percentage threshold. A student with approved leave who falls below 75% attendance is still subject to detention.
+
+Section 5 — Unauthorised Absence
+
+5.1 Consequences of Unauthorised Absence
+A student who is absent without applying for leave or whose leave application is rejected will be marked absent in the attendance register for those days. Repeated unauthorised absence may be referred to the Disciplinary Committee under Part II of this policy.
+
+5.2 Fine for Excessive Unauthorised Absence
+A student with more than ten (10) days of unauthorised absence in a single semester may be levied a fine of Rs. 50 per additional day of unauthorised absence beyond the tenth day. This fine is in addition to, and separate from, any attendance-related academic consequence.
+
+Section 6 — Special Circumstances and Exclusions
+
+6.1 University-Sanctioned Activities
+Students who participate in officially recognised inter-university events, national competitions, cultural exchanges, or academic conferences may have the relevant duty days excluded from the attendance denominator, subject to the conditions specified in the Attendance Policy (Document DUAP-2024-01, Section 6.2).
+
+6.2 Medical Leave and Attendance Calculation
+Notwithstanding the general provisions of Section 2.2 and Section 4.4 of this policy, students who have been granted a formal medical exemption by the Medical Exemption Review Committee (MERC) shall have all days of medically certified absence excluded from the attendance denominator for the purposes of calculating attendance percentage. This means that if a student is absent for thirty days due to a hospitalized illness and the MERC grants a medical exemption, those thirty days are not counted as total sessions in the denominator. The student's attendance percentage is calculated only over the sessions held while the student was not on approved medical leave.
+
+This provision may result in a student having a higher effective attendance percentage than would otherwise be computed under the standard formula.
+
+Section 7 — Records of Leave
+
+All sanctioned leave is recorded in the UAMS. Students may view their leave balance and history by logging into the UAMS portal. Faculty members have read-only access to leave records of students enrolled in their subjects. Heads of Department have full access to leave records of all students in their department.
+
+========================================================
+PART II: ACADEMIC MISCONDUCT POLICY
+========================================================
+
+Section 8 — Introduction
+
+Demo University is committed to upholding the highest standards of academic integrity. Academic misconduct undermines the value of qualifications awarded by the university and is treated as a serious matter. This policy applies to all students, across all programmes, at all levels of study.
+
+Section 9 — Definition of Academic Misconduct
+
+Academic misconduct is any action or omission by a student that gives them or another student an unfair advantage in any assessed component of their programme, or that falsely represents the student's academic achievement. Examples include but are not limited to:
+
+9.1 Plagiarism
+Plagiarism is the presentation of another person's words, ideas, diagrams, data, or work as the student's own, without proper attribution. This includes copying from textbooks, articles, online sources, or other students' work without appropriate citation. Paraphrasing another's work without citation is also considered plagiarism.
+
+9.2 Collusion
+Collusion occurs when two or more students work together on an individually assessed piece of work, presenting the jointly produced work as the independent output of each. Group work that is officially sanctioned does not constitute collusion.
+
+9.3 Fabrication of Data
+Fabrication is the invention or falsification of research data, experimental results, or any other information presented as genuine in assessed work.
+
+9.4 Contract Cheating
+Contract cheating occurs when a student submits work for assessment that was produced wholly or in part by a third party (a person or service), regardless of whether the student paid for the service.
+
+9.5 Impersonation
+Impersonation is the act of presenting oneself as another student, or procuring another person to present themselves as the student, in any assessed component of the programme.
+
+9.6 Misconduct in Examinations
+Misconduct during formal examinations is governed by Section 11 of the Examination Rules (Document DUER-2024-02) and is incorporated by reference into this policy.
+
+Section 10 — Investigation and Adjudication
+
+10.1 Reporting
+Any faculty member, invigilator, or administrative officer who has reasonable grounds to suspect academic misconduct must report the matter in writing to the Head of Department within five working days of discovering the suspected misconduct.
+
+10.2 Preliminary Investigation
+The Head of Department shall conduct a preliminary investigation within ten working days. If the Head of Department concludes that a prima facie case exists, the matter shall be referred to the Academic Integrity Committee (AIC).
+
+10.3 Academic Integrity Committee
+The AIC comprises the Dean of Academic Affairs (Chairperson), two senior faculty members nominated by the Academic Council, and one student representative nominated by the Students' Union. The AIC shall hear the case within twenty working days of referral, giving the student an opportunity to respond to the allegation.
+
+10.4 Burden of Proof
+The burden of proving academic misconduct lies with the university. The standard of proof is the balance of probabilities.
+
+Section 11 — Penalties for Academic Misconduct
+
+11.1 Minor Misconduct (first offence, limited in scope)
+- Written warning placed on the student's academic record.
+- Zero marks for the relevant component of assessment.
+
+11.2 Moderate Misconduct (serious first offence or repeated minor misconduct)
+- Zero marks for the entire module or subject.
+- Compulsory attendance at an Academic Integrity Workshop.
+- Notation on the student's academic transcript for a period of two years.
+
+11.3 Severe Misconduct (impersonation, contract cheating involving external agencies, repeated moderate misconduct)
+- Suspension from the university for one academic year.
+- Permanent notation on the student's academic transcript.
+
+11.4 Extreme Misconduct (organised academic fraud, forgery of university documents)
+- Permanent expulsion from the university.
+- Referral to appropriate legal authorities where criminal laws may have been violated.
+
+Section 12 — Appeal
+
+A student who wishes to appeal against a finding of academic misconduct or the penalty imposed must submit a written notice of appeal to the University Appeals Office within fifteen (15) working days of receiving the AIC decision. The appeal shall be heard by the University Appellate Tribunal, whose decision is final.
+
+========================================================
+
+This document is SYNTHETIC DEMO DATA created for the purpose of demonstrating an AI evidence-based Q&A system. It does not represent the official leave or misconduct policy of any real university.

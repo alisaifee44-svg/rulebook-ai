@@ -1,0 +1,126 @@
+DEMO UNIVERSITY — ACADEMIC PROBATION AND REINSTATEMENT POLICY
+Document: DUACPR-2024-06
+Status: SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY
+Last Revised: Academic Year 2024-2025
+
+========================================================
+Section 1 — Introduction and Purpose
+========================================================
+
+Academic Probation is a formal status imposed by Demo University on students
+whose academic performance falls below the minimum standards required for
+continuation in their programme. The purpose of Academic Probation is not
+punitive but corrective: it serves as a structured intervention to help students
+identify challenges, access support services, and improve their academic standing
+before more serious consequences become necessary.
+
+This policy applies to all enrolled undergraduate, postgraduate, and diploma
+students of Demo University. It should be read alongside the Attendance Policy
+(DUAP-2024-01), the Examination Rules (DUER-2024-02), and the Scholarship Policy
+(DUSC-2024-09).
+
+========================================================
+Section 2 — Grounds for Academic Probation
+========================================================
+
+2.1 CGPA Threshold
+A student shall be placed on Academic Probation at the end of any semester in
+which their Cumulative Grade Point Average (CGPA) falls below 5.0 on the
+10-point scale. Students who were previously on probation and whose CGPA
+recovers to 5.0 or above are automatically removed from probation status,
+subject to Section 5 of this policy.
+
+2.2 Detention in Multiple Subjects
+A student who is detained in more than 50 percent of their enrolled subjects
+in a given semester shall be placed on Academic Probation for the following
+semester. Detention in a single subject is not in itself grounds for probation.
+
+2.3 Consecutive Failures
+A student who obtains a failing grade (Grade F) in the same subject in three
+or more consecutive examination attempts shall be placed on Academic Probation.
+
+2.4 Persistent Attendance Violations
+A student who has been detained in one or more subjects in two consecutive
+semesters and whose attendance falls below 65 percent in any subject by the
+midpoint of the current semester may be placed on a Preliminary Probation Notice
+by the Head of Department.
+
+========================================================
+Section 3 — Notification of Probation
+========================================================
+
+When a student is placed on Academic Probation, the Office of the Registrar
+shall notify the student in writing within ten working days of the end of
+semester result publication. The notification shall include the specific grounds
+for probation, the conditions that must be met to be removed from probation,
+the support services available, and the consequences of failing to meet probation
+conditions.
+
+========================================================
+Section 4 — Conditions of Academic Probation
+========================================================
+
+4.1 Reduced Credit Load
+Students on Academic Probation may not register for more than 18 credits per
+semester.
+
+4.2 Mandatory Counselling
+Students on Academic Probation must meet with their faculty advisor at least
+once per month during the probationary period.
+
+4.3 Academic Monitoring
+The Head of Department shall monitor the academic progress of probationary
+students at the midpoint of each semester.
+
+4.4 Scholarship Implications
+Students on Academic Probation who hold merit-based scholarships will have
+their scholarships suspended for the duration of the probationary period.
+Need-based fee waivers are not affected by probation status.
+
+========================================================
+Section 5 — Removal from Probation
+========================================================
+
+A student shall be removed from Academic Probation when:
+(a) Their semester-end CGPA rises to 5.5 or above, AND
+(b) They have not been detained in any subject in the semester under review, AND
+(c) They have met all mandatory counselling requirements.
+
+Removal from probation is not automatic. The student must submit a Probation
+Review Application to the Office of the Registrar.
+
+========================================================
+Section 6 — Escalation: Academic Suspension
+========================================================
+
+6.1 Grounds for Suspension
+If a student on Academic Probation fails to meet probation conditions within
+two consecutive semesters, the Dean of Academic Affairs may recommend academic
+suspension. Academic Suspension means the student takes a mandatory break for
+one full academic year.
+
+6.2 Return from Suspension
+A suspended student may apply for reinstatement after the mandatory break period,
+at least thirty days before the start of the semester in which they wish to return.
+
+========================================================
+Section 7 — Expulsion
+========================================================
+
+A student who returns from Academic Suspension and fails to maintain satisfactory
+academic standing in the first semester following reinstatement may be recommended
+for expulsion. The student has the right to be heard before any expulsion decision.
+
+========================================================
+Section 8 — Records
+========================================================
+
+Probation and suspension records are maintained in the student's permanent
+academic file. Probation status is not reflected on the official academic
+transcript issued to third parties, unless the student is ultimately expelled.
+
+========================================================
+
+This document is SYNTHETIC DEMO DATA created for the purpose of demonstrating
+an AI evidence-based Q&A system. It does not represent the official academic
+probation policy of any real university.

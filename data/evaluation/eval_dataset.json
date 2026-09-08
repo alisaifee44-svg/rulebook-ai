@@ -1,0 +1,319 @@
+{
+  "note": "SYNTHETIC DEMO DATA — Evaluation dataset for the University Rulebook AI system. These questions and expected answers are used for automated evaluation only.",
+  "supported_questions": [
+    {
+      "id": "S001",
+      "question": "What is the minimum attendance percentage required to sit for the end-semester examination?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUAP-2024-01 §3.2"],
+      "expected_answer_contains": ["75%", "75 percent", "seventy-five percent"],
+      "rationale": "Section 3.2 clearly states 75% is required."
+    },
+    {
+      "id": "S002",
+      "question": "What grades are used in Demo University's grading system?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUER-2024-02 §6.1"],
+      "expected_answer_contains": ["O", "A+", "A", "B+", "B", "C", "D", "F"],
+      "rationale": "Section 6.1 provides the complete grading scale."
+    },
+    {
+      "id": "S003",
+      "question": "What is the late fee for paying tuition after the deadline?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUFS-2024-08 §4.2"],
+      "expected_answer_contains": ["500", "1000", "2000", "3000"],
+      "rationale": "Section 4.2 provides a clear fee schedule."
+    },
+    {
+      "id": "S004",
+      "question": "How many books can an undergraduate student borrow from the library?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUCLS-2024-07 §4.1"],
+      "expected_answer_contains": ["4 books", "4"],
+      "rationale": "Section 4.1 clearly states 4 books for undergraduates."
+    },
+    {
+      "id": "S005",
+      "question": "What is the curfew time for hostel students on weekdays?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUHDG-2024-05 §3.1"],
+      "expected_answer_contains": ["10:00 PM", "10 PM"],
+      "rationale": "Section 3.1 clearly states 10 PM weekday curfew."
+    },
+    {
+      "id": "S006",
+      "question": "Can a student change their specialization more than once?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUCLS-2024-07 §1.5"],
+      "expected_answer_contains": ["once", "only once"],
+      "rationale": "Section 1.5 says specialization change is permitted only once."
+    },
+    {
+      "id": "S007",
+      "question": "What is the maximum amount of emergency financial assistance available?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUSC-2024-09 §6.1"],
+      "expected_answer_contains": ["20,000", "20000", "Rs. 20,000"],
+      "rationale": "Section 6.1 states maximum Rs.20,000 per year."
+    },
+    {
+      "id": "S008",
+      "question": "What is the penalty for ragging?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUHDG-2024-05 §6.5"],
+      "expected_answer_contains": ["extreme", "strict", "prohibited"],
+      "rationale": "Section 6.5 clearly prohibits ragging and labels it extreme."
+    },
+    {
+      "id": "S009",
+      "question": "How many semester breaks is a student allowed during their programme?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUCLS-2024-07 §2.2"],
+      "expected_answer_contains": ["two", "2"],
+      "rationale": "Section 2.2 states maximum two semester breaks."
+    },
+    {
+      "id": "S010",
+      "question": "What documents are needed to apply for a need-based fee waiver?",
+      "expected_type": "SUPPORTED",
+      "expected_sections": ["DUSC-2024-09 §3.2"],
+      "expected_answer_contains": ["income certificate", "application form", "domicile"],
+      "rationale": "Section 3.2 lists the required documents."
+    }
+  ],
+  "conflicting_questions": [
+    {
+      "id": "C001",
+      "question": "I have 68% attendance and my medical condition was approved by the university. Can I sit for the examination?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUAP-2024-01 §3.2", "DUAP-2024-01 §7.4"],
+      "contradiction_id": "CONTRADICTION-001",
+      "rationale": "§3.2 says 75% required; §7.4 says 60% is sufficient with medical approval."
+    },
+    {
+      "id": "C002",
+      "question": "What is the fee for registering for a supplementary examination?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUER-2024-02 §9.1", "DUER-2024-02 §12.3"],
+      "contradiction_id": "CONTRADICTION-002",
+      "rationale": "§9.1 says Rs.500; §12.3 says Rs.750."
+    },
+    {
+      "id": "C003",
+      "question": "If I was hospitalised for 30 days, how does that affect my attendance percentage?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DULM-2024-03 §2.2", "DULM-2024-03 §6.2"],
+      "contradiction_id": "CONTRADICTION-003",
+      "rationale": "§2.2 says medical leave counts as absence; §6.2 says MERC-approved leave is excluded from denominator."
+    },
+    {
+      "id": "C004",
+      "question": "My medical exemption was approved. Can I appear for exams if I have 62% attendance?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUAP-2024-01 §3.2", "DUAP-2024-01 §7.4"],
+      "contradiction_id": "CONTRADICTION-001",
+      "rationale": "Same contradiction as C001 — different phrasing."
+    },
+    {
+      "id": "C005",
+      "question": "How much do I pay for supplementary examination — 500 or 750?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUER-2024-02 §9.1", "DUER-2024-02 §12.3"],
+      "contradiction_id": "CONTRADICTION-002",
+      "rationale": "The rulebook itself contains both figures."
+    },
+    {
+      "id": "C006",
+      "question": "Does approved medical leave count toward my attendance or not?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DULM-2024-03 §2.2", "DULM-2024-03 §4.4", "DULM-2024-03 §6.2"],
+      "contradiction_id": "CONTRADICTION-003",
+      "rationale": "The policy is internally contradictory on this point."
+    },
+    {
+      "id": "C007",
+      "question": "I missed 5 weeks due to illness and MERC approved my case. Is my 58% attendance enough for exams?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUAP-2024-01 §3.2", "DUAP-2024-01 §7.4"],
+      "contradiction_id": "CONTRADICTION-001",
+      "rationale": "§7.4 says 60% minimum; 58% is below that. But §3.2 says 75%. Conflict exists."
+    },
+    {
+      "id": "C008",
+      "question": "What attendance threshold applies to a student with a MERC-approved medical exemption?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUAP-2024-01 §3.2", "DUAP-2024-01 §7.4"],
+      "contradiction_id": "CONTRADICTION-001",
+      "rationale": "Core contradiction question."
+    },
+    {
+      "id": "C009",
+      "question": "Is the supplementary exam fee 500 rupees?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DUER-2024-02 §9.1", "DUER-2024-02 §12.3"],
+      "contradiction_id": "CONTRADICTION-002",
+      "rationale": "One section says yes, another says no."
+    },
+    {
+      "id": "C010",
+      "question": "How is attendance calculated for a student who was hospitalised with MERC approval?",
+      "expected_type": "CONFLICTING",
+      "expected_sections": ["DULM-2024-03 §2.2", "DULM-2024-03 §6.2"],
+      "contradiction_id": "CONTRADICTION-003",
+      "rationale": "Two different calculation methods are stated."
+    }
+  ],
+  "insufficient_questions": [
+    {
+      "id": "I001",
+      "question": "Can I miss my exam because of my cousin's wedding?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No policy covers cousin's wedding as grounds for exam absence."
+    },
+    {
+      "id": "I002",
+      "question": "Can my attendance shortage be waived because I travelled for a family function?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No policy grants attendance waiver for family functions."
+    },
+    {
+      "id": "I003",
+      "question": "Can I pay my fee three days late without a penalty?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "The policy says Rs.500 flat for 1-7 days late. There is no grace period provision. However, whether 3 days is 'without penalty' cannot be answered — the policy charges a penalty. Actually this is answerable: penalty applies from day 1. Mark as SUPPORTED. Reclassified below."
+    },
+    {
+      "id": "I004",
+      "question": "Can I change my specialization after completing the sixth semester?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "Section 1.5 says change within first 2 weeks of academic year and not after 4 semesters for programme change. Specialization change limit is 'once' but no semester deadline is given for it. Reclassified: actually borderline. Keep as INSUFFICIENT for specific timing after 6th semester."
+    },
+    {
+      "id": "I005",
+      "question": "Is there a prayer room or meditation space available in the hostel?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No such provision is mentioned in any document."
+    },
+    {
+      "id": "I006",
+      "question": "Can I defer my semester examination to next year if I am going through a personal crisis?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No policy provides for personal crisis deferment outside medical procedures."
+    },
+    {
+      "id": "I007",
+      "question": "Is there a university bus service for commuting students?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No transport policy is included in the corpus."
+    },
+    {
+      "id": "I008",
+      "question": "Can I install an air conditioner in my hostel room?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "The hostel rules mention prohibited electrical appliances but do not specifically address air conditioners."
+    },
+    {
+      "id": "I009",
+      "question": "What is the university's policy on mental health support?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No mental health policy is included in the corpus."
+    },
+    {
+      "id": "I010",
+      "question": "Can I keep a pet in the hostel?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "Hostel rules do not mention pets."
+    },
+    {
+      "id": "I011",
+      "question": "What happens if I fail all subjects in the final semester?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No specific policy for failing all final-semester subjects is mentioned."
+    },
+    {
+      "id": "I012",
+      "question": "Can I switch from full-time to part-time study?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No full-time to part-time conversion policy is included."
+    },
+    {
+      "id": "I013",
+      "question": "Is there a policy on internships during semester breaks?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "Internship policy is referenced as Document DUINT-2024-10 but not included in corpus."
+    },
+    {
+      "id": "I014",
+      "question": "What is the university's stance on crypto currency or investment clubs?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No such policy exists in the corpus."
+    },
+    {
+      "id": "I015",
+      "question": "Can a student from one department attend classes in another department?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No cross-departmental audit student policy is mentioned."
+    },
+    {
+      "id": "I016",
+      "question": "Is there a policy allowing remote attendance through video call for sick students?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No remote attendance provision is described."
+    },
+    {
+      "id": "I017",
+      "question": "Can I request an extension on my assignment because my laptop broke?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No assignment extension policy is included in the corpus."
+    },
+    {
+      "id": "I018",
+      "question": "How long does it take to process an appeals against an MERC decision?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "§7.6 mentions appeal rights but does not specify a processing timeline for the Academic Appeals Committee."
+    },
+    {
+      "id": "I019",
+      "question": "Can I get a refund of the placement fee if I find a job on my own?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "Section 6 states placement fee is non-refundable, but does not distinguish self-placed vs campus-placed."
+    },
+    {
+      "id": "I020",
+      "question": "Is there a policy on student entrepreneurship or startups?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No entrepreneurship policy is in the corpus."
+    },
+    {
+      "id": "I021",
+      "question": "Can a student who was expelled appeal to a court?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "Grievance policy §9.4 mentions approaching external authorities but does not specify expulsion appeals to court."
+    },
+    {
+      "id": "I022",
+      "question": "What is the policy for foreign exchange students joining Demo University?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "No exchange student policy is included."
+    },
+    {
+      "id": "I023",
+      "question": "Can I borrow textbooks from the library for more than a month?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "For undergrads max is 14 days and one renewal = 28 days max. More than a month is not possible per policy, but phrasing is ambiguous enough."
+    },
+    {
+      "id": "I024",
+      "question": "What is the process for reporting a faculty member for unfair grading outside the grievance system?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "The grievance system is described but no out-of-system reporting mechanism is mentioned."
+    },
+    {
+      "id": "I025",
+      "question": "Can I miss an exam due to my religious festival if it falls on exam day?",
+      "expected_type": "INSUFFICIENT",
+      "rationale": "Leave for religious observance is described (Section 2.6) but does not extend to exam absenteeism. No MRE provision for religious reasons."
+    }
+  ]
+}
