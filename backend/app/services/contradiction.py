@@ -18,8 +18,12 @@ logger = logging.getLogger(__name__)
 CONFLICT_CANDIDATE_THRESHOLD = 0.60
 
 # Keywords that indicate quantitative rules — useful for pattern-based detection
+# Match numbers with units — two patterns:
+#   1) value THEN unit: "75%", "500 rupees", "14 days"
+#   2) unit THEN value: "Rs. 500", "INR 500" (Indian currency written before amount)
 NUMERIC_RULE_RE = re.compile(
-    r'\b(\d+(?:\.\d+)?)\s*(%|percent|rupees?|rs\.?|days?|hours?|weeks?|months?|credits?)\b',
+    r'(?:(?<![\d])(\d+(?:\.\d+)?)\s*(%|percent|rupees?|days?|hours?|weeks?|months?|credits?)(?![\d]))'
+    r'|(?:(rs\.?|rupees?|inr)\s*\.?\s*(\d+(?:\.\d+)?))',
     re.IGNORECASE
 )
 
@@ -37,9 +41,20 @@ def _has_numeric_rule(text: str) -> bool:
     return bool(NUMERIC_RULE_RE.search(text))
 
 
-def _extract_numbers(text: str) -> List[Tuple[str, str]]:
-    """Extract (value, unit) pairs from text."""
-    return NUMERIC_RULE_RE.findall(text)
+def _extract_numbers(text: str) -> list:
+    """
+    Extract (value, unit) pairs from text.
+    Handles both 'value unit' (75%) and 'unit value' (Rs. 500) formats.
+    Returns list of (value_str, unit_str) tuples.
+    """
+    results = []
+    for m in NUMERIC_RULE_RE.finditer(text):
+        val1, unit1, unit2, val2 = m.group(1), m.group(2), m.group(3), m.group(4)
+        if val1 and unit1:
+            results.append((val1, unit1.lower()))
+        elif unit2 and val2:
+            results.append((val2, unit2.lower()))
+    return results
 
 
 def _has_eligibility_statement(text: str) -> bool:
