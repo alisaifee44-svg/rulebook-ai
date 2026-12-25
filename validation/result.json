@@ -1,0 +1,100 @@
+{
+  "summary": {
+    "mode": "hybrid",
+    "n": 10,
+    "classes": 10,
+    "all_checks": 10
+  },
+  "results": [
+    {
+      "question": "How long is a makerspace reservation?",
+      "expected": "SUPPORTED",
+      "actual": "SUPPORTED",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 1.2
+    },
+    {
+      "question": "How much do instrument lockers cost?",
+      "expected": "SUPPORTED",
+      "actual": "SUPPORTED",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.7
+    },
+    {
+      "question": "When does the Friday shuttle leave the north gate?",
+      "expected": "SUPPORTED",
+      "actual": "SUPPORTED",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.4
+    },
+    {
+      "question": "Which form is required for darkroom access?",
+      "expected": "SUPPORTED",
+      "actual": "SUPPORTED",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.4
+    },
+    {
+      "question": "When do tennis courts close on weekdays?",
+      "expected": "SUPPORTED",
+      "actual": "SUPPORTED",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.6
+    },
+    {
+      "question": "Does the makerspace provide free 3D printer filament?",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.4
+    },
+    {
+      "question": "Where can I charge an electric scooter?",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.5
+    },
+    {
+      "question": "Do instrument lockers include insurance?",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.3
+    },
+    {
+      "question": "How much is a weekend shuttle ticket?",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.2
+    },
+    {
+      "question": "Are swimming lessons available?",
+      "expected": "INSUFFICIENT",
+      "actual": "INSUFFICIENT",
+      "label_ok": true,
+      "answer_ok": true,
+      "passages_ok": true,
+      "ms": 0.2
+    }
+  ]
+}

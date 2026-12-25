@@ -1,0 +1,14 @@
+[
+ ["Are overnight visitors permitted in the hostel?", "SUPPORTED", "overnight visitors"],
+ ["What is the hostel security deposit?", "SUPPORTED", "5,000"],
+ ["Can I renew a library book?", "SUPPORTED", "renewed"],
+ ["What is the replacement charge if I lose a borrowed book?", "SUPPORTED", "twice"],
+ ["Can a student withdraw from a subject without affecting CGPA?", "SUPPORTED", "notation"],
+ ["Is there a hostel laundry subscription?", "INSUFFICIENT", ""],
+ ["Where can I collect a bicycle parking permit?", "INSUFFICIENT", ""],
+ ["Does the university library lend gaming consoles?", "INSUFFICIENT", ""],
+ ["Can I pay tuition with airline miles?", "INSUFFICIENT", ""],
+ ["Is there a campus veterinary clinic?", "INSUFFICIENT", ""],
+ ["How much does a supplementary paper cost per subject?", "CONFLICTING", "₹500|₹750"],
+ ["What registration charge applies to supplementary exams?", "CONFLICTING", "₹500|₹750"]
+]

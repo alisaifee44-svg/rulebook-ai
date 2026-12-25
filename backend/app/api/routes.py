@@ -1,12 +1,18 @@
 """
 API router — /api/ask and related endpoints.
 """
+
 from __future__ import annotations
-import logging
+import logging, os
 from fastapi import APIRouter, HTTPException, status
 from app.models.schemas import (
-    AskRequest, AskResponse, HealthResponse, StatsResponse,
-    EvaluateRequest, EvaluateResponse, EvaluateResult
+    AskRequest,
+    AskResponse,
+    HealthResponse,
+    StatsResponse,
+    EvaluateRequest,
+    EvaluateResponse,
+    EvaluateResult,
 )
 from app.services.pipeline import get_pipeline
 
@@ -20,9 +26,16 @@ async def health():
     pipeline = get_pipeline()
     stats = pipeline.stats
     return HealthResponse(
-        status="ok",
+        status="ok" if stats["index_loaded"] else "starting",
+        read_only=os.getenv("READ_ONLY", "0") == "1",
+        search=pipeline.hybrid.name if pipeline.hybrid else "classic",
+        reranker=bool(pipeline.hybrid and pipeline.hybrid.reranker is not None),
         llm_provider=pipeline.llm_provider_name,
-        embedding_provider="sentence-transformers",
+        embedding_provider={
+            "TFIDFEmbeddingProvider": "tfidf",
+            "SentenceTransformerProvider": "sentence-transformers",
+            "OpenAIEmbeddingProvider": "openai",
+        }.get(type(pipeline.embedding_provider).__name__, "unavailable"),
         index_loaded=stats["index_loaded"],
         chunk_count=stats["chunk_count"],
         document_count=stats["document_count"],
@@ -30,7 +43,7 @@ async def health():
 
 
 @router.post("/ask", response_model=AskResponse)
-async def ask(request: AskRequest):
+def ask(request: AskRequest):
     """
     Main Q&A endpoint.
     Retrieves evidence, detects contradictions, and returns a structured response.
@@ -39,19 +52,24 @@ async def ask(request: AskRequest):
     if not question:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Question cannot be empty."
+            detail="Question cannot be empty.",
         )
     if len(question) > 2000:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Question is too long (max 2000 characters)."
+            detail="Question is too long (max 2000 characters).",
         )
 
     pipeline = get_pipeline()
+    if request.document_id and not any(
+        c.document_id == request.document_id for c in pipeline.index.chunks
+    ):
+        raise HTTPException(status_code=404, detail="Document not indexed")
     try:
         response = pipeline.ask(
             question,
             context=request.context,
+            document_id=request.document_id,
             question_number=len(request.context) + 1 if request.context else 1,
         )
         return response
@@ -59,8 +77,20 @@ async def ask(request: AskRequest):
         logger.exception(f"Error processing question: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Internal error: {str(e)}"
+            detail="Request failed. Check the local server log.",
         )
+
+
+@router.get("/library")
+def library():
+    """Return sections of the configured local policy collection."""
+    import os
+    from pathlib import Path
+    from app.services.ingestion import ingest_documents
+
+    return get_pipeline().documents or ingest_documents(
+        Path(os.getenv("CORPUS_DIR", "../data/corpus"))
+    )
 
 
 @router.get("/documents")
@@ -88,18 +118,6 @@ async def get_stats():
     )
 
 
-@router.post("/reindex")
-async def reindex():
-    """Force a full re-index from corpus. Useful after adding documents."""
-    import os
-    from pathlib import Path
-    pipeline = get_pipeline()
-    corpus_dir = Path(os.getenv("CORPUS_DIR", "../data/corpus"))
-    index_path = Path(os.getenv("INDEX_DIR", "../data/processed")) / "index.pkl"
-    result = pipeline.reindex(corpus_dir, index_path)
-    return result
-
-
 @router.post("/evaluate")
 async def evaluate(request: EvaluateRequest):
     """
@@ -119,9 +137,9 @@ async def evaluate(request: EvaluateRequest):
         eval_data = json.load(f)
 
     all_questions = (
-        eval_data.get("supported_questions", []) +
-        eval_data.get("conflicting_questions", []) +
-        eval_data.get("insufficient_questions", [])
+        eval_data.get("supported_questions", [])
+        + eval_data.get("conflicting_questions", [])
+        + eval_data.get("insufficient_questions", [])
     )
 
     results = []
@@ -135,16 +153,18 @@ async def evaluate(request: EvaluateRequest):
                 correct += 1
 
             retrieved_sections = [ev.section for ev in response.evidence if ev.section]
-            results.append(EvaluateResult(
-                question_id=q["id"],
-                question=q["question"],
-                expected_type=q["expected_type"],
-                actual_type=response.response_type,
-                correct=is_correct,
-                expected_sections=q.get("expected_sections", []),
-                retrieved_sections=retrieved_sections[:3],
-                confidence=response.confidence,
-            ))
+            results.append(
+                EvaluateResult(
+                    question_id=q["id"],
+                    question=q["question"],
+                    expected_type=q["expected_type"],
+                    actual_type=response.response_type,
+                    correct=is_correct,
+                    expected_sections=q.get("expected_sections", []),
+                    retrieved_sections=retrieved_sections[:3],
+                    confidence=response.confidence,
+                )
+            )
         except Exception as e:
             logger.error(f"Eval error for {q['id']}: {e}")
 
@@ -168,12 +188,3 @@ async def evaluate(request: EvaluateRequest):
         by_type=by_type,
         results=results,
     )
-
-
-@router.post("/reset")
-async def reset():
-    """Reset the pipeline (clears index from memory, does not delete files)."""
-    from app.services.pipeline import _pipeline
-    import app.services.pipeline as pipe_module
-    pipe_module._pipeline = None
-    return {"status": "reset", "message": "Pipeline cleared. Call /api/health to trigger re-initialization."}

@@ -1,9 +1,8 @@
 @echo off
-echo ===============================
-echo University Rulebook AI - Tests
-echo ===============================
 cd /d "%~dp0backend"
-
-echo Running pytest...
-echo.
-pytest tests/ -v --tb=short
+set "EMBEDDING_PROVIDER=tfidf"
+set "LLM_PROVIDER=mock"
+set "INSUFFICIENT_THRESHOLD=0.1"
+".venv\Scripts\python.exe" -m pip install -r requirements-test.txt
+".venv\Scripts\python.exe" -m pytest
+pause

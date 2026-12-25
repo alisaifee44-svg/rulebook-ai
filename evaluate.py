@@ -6,6 +6,7 @@ Tests all question categories and prints accuracy statistics.
 """
 import sys
 import os
+os.environ["INCLUDE_UPLOADS"]="0"
 import json
 from pathlib import Path
 
@@ -15,7 +16,7 @@ os.chdir(Path(__file__).parent / "backend")
 
 # Load environment
 from dotenv import load_dotenv
-load_dotenv(Path(__file__).parent / ".env")
+load_dotenv(Path(__file__).parent / "backend" / ".env")
 load_dotenv(Path(__file__).parent / ".env.example")
 
 import logging

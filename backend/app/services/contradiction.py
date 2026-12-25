@@ -23,7 +23,7 @@ CONFLICT_CANDIDATE_THRESHOLD = 0.60
 #   2) unit THEN value: "Rs. 500", "INR 500" (Indian currency written before amount)
 NUMERIC_RULE_RE = re.compile(
     r'(?:(?<![\d])(\d+(?:\.\d+)?)\s*(%|percent|rupees?|days?|hours?|weeks?|months?|credits?)(?![\d]))'
-    r'|(?:(rs\.?|rupees?|inr)\s*\.?\s*(\d+(?:\.\d+)?))',
+    r'|(?:(rs\.?|rupees?|inr|₹)\s*\.?\s*(\d+(?:\.\d+)?))',
     re.IGNORECASE
 )
 
@@ -115,7 +115,7 @@ def find_conflict_candidates(evidence: List[EvidenceItem]) -> List[Tuple[Evidenc
             nums_b = set(_extract_numbers(b.text))
 
             # If both have numbers and they differ, potential conflict
-            numeric_conflict = len(nums_a) > 0 and len(nums_b) > 0 and nums_a != nums_b
+            numeric_conflict = any(unit == other and value != second for value,unit in nums_a - nums_b for second,other in nums_b - nums_a)
 
             # Topic overlap check
             same_topic = _are_same_topic(a, b)

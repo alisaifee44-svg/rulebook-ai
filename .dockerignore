@@ -1,0 +1,9 @@
+**/.env*
+**/node_modules
+**/__pycache__
+**/.venv
+**/dist
+data/uploads
+data/processed
+.git
+**/test-results

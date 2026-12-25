@@ -131,14 +131,29 @@ class RetrievalService:
         self.top_k = int(os.getenv("TOP_K", "5"))
         self.insufficient_threshold = float(os.getenv("INSUFFICIENT_THRESHOLD", "0.35"))
 
-    def retrieve(self, question: str, top_k: Optional[int] = None) -> List[EvidenceItem]:
+    def retrieve(self, question: str, top_k: Optional[int] = None, document_id: Optional[str] = None) -> List[EvidenceItem]:
         """
         Encode the question and retrieve the top-k most relevant chunks.
         Returns a list of EvidenceItem objects with similarity scores.
         """
         k = top_k or self.top_k
         query_vec = self.provider.encode_single(question)
-        results = self.index.retrieve(query_vec, top_k=k)
+        import re
+        fee_query = bool(re.search(r"\b(fees?|cost|charges?)\b", question.lower()))
+        results = self.index.retrieve(query_vec, top_k=len(self.index.chunks) if document_id or fee_query else k)
+        if document_id:
+            results = [(chunk, score) for chunk, score in results if chunk.document_id == document_id]
+        if fee_query:
+            # Prefer explicit price passages sharing terms with the question.
+            terms = set(re.findall(r"[a-z]{5,}", question.lower())) - {"about","which","under","would"}
+            def rank(pair):
+                chunk, score = pair
+                text = chunk.text.lower()
+                if "₹" in text and any(term in text for term in terms):
+                    return score + 0.14
+                return score
+            results.sort(key=rank, reverse=True)
+        results = results[:k]
 
         evidence: List[EvidenceItem] = []
         for chunk, score in results:
@@ -163,4 +178,4 @@ class RetrievalService:
         """
         if not evidence:
             return False
-        return evidence[0].similarity >= self.insufficient_threshold
+        return max(e.similarity for e in evidence) >= self.insufficient_threshold

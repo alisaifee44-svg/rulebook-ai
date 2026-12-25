@@ -41,6 +41,8 @@ def initialize_test_pipeline():
 
     if corpus_dir.exists():
         docs = ingest_documents(corpus_dir)
+        from app.services.local_search import passages
+        pipeline.passages = passages(docs)
         chunks = chunk_documents(docs)
         if chunks:
             pipeline.index = VectorIndex()

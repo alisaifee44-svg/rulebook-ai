@@ -4,6 +4,7 @@ pipeline.py — Orchestrates the full retrieval + analysis + generation pipeline
 Flow:
   question → retrieve evidence → detect contradictions → LLM reasoning → structured response
 """
+
 from __future__ import annotations
 import logging
 import os
@@ -23,6 +24,10 @@ from app.services.suggestions import generate_suggestions
 logger = logging.getLogger(__name__)
 
 
+def upload_folder():
+    return Path(os.getenv("UPLOAD_DIR", "../data/uploads"))
+
+
 class RulebookPipeline:
     """
     Central pipeline object.
@@ -36,14 +41,16 @@ class RulebookPipeline:
         self.llm_provider_name: str = "mock"
         self.index: VectorIndex = VectorIndex()
         self.retrieval_service: Optional[RetrievalService] = None
+        self.documents = []
+        self.passages = []
+        self.hybrid = None
         self._initialized = False
 
     def initialize(self, corpus_dir: Path, index_path: Path) -> None:
         """
         Full initialization:
         1. Build or load embedding provider.
-        2. Try loading existing index.
-        3. If no index, ingest → chunk → embed → build index.
+        2. Ingest → chunk → embed → build index.
         """
         logger.info("Initializing RulebookPipeline...")
 
@@ -51,14 +58,8 @@ class RulebookPipeline:
         self.embedding_provider = build_embedding_provider()
         self.llm_provider, self.llm_provider_name = build_llm_provider()
 
-        # Try loading existing index
-        loaded = self.index.load(index_path)
-
-        if not loaded:
-            logger.info("No saved index found. Building from corpus...")
-            self._build_index(corpus_dir, index_path)
-        else:
-            logger.info("Loaded existing index.")
+        # Rebuild from the small corpus so provider, vocabulary and sections stay aligned.
+        self._build_index(corpus_dir, index_path)
 
         self.retrieval_service = RetrievalService(self.index, self.embedding_provider)
         self._initialized = True
@@ -67,17 +68,39 @@ class RulebookPipeline:
     def _build_index(self, corpus_dir: Path, index_path: Path) -> None:
         """Ingest, chunk, embed, and save the index."""
         documents = ingest_documents(corpus_dir)
+        import json
+
+        if os.getenv("INCLUDE_UPLOADS", "1") == "1":
+            documents.extend(
+                json.loads(f.read_text(encoding="utf8"))
+                for f in sorted(upload_folder().glob("upload-*.json"))
+            )
+        self.documents = documents
         if not documents:
             logger.error("No documents ingested. Check corpus directory.")
             return
 
+        from app.services.local_search import passages
+
+        self.passages = passages(documents)
         chunks = chunk_documents(documents)
         if not chunks:
             logger.error("No chunks produced from documents.")
             return
 
         self.index.build(chunks, self.embedding_provider)
-        self.index.save(index_path)
+        from app.services.hybrid import Hybrid
+        from app.services.embeddings import TFIDFEmbeddingProvider
+
+        if os.getenv("SEARCH_MODE", "hybrid") == "hybrid":
+            model = (
+                None
+                if isinstance(self.embedding_provider, TFIDFEmbeddingProvider)
+                else self.embedding_provider
+            )
+            self.hybrid = Hybrid(self.passages, model)
+        else:
+            self.hybrid = None
 
     def reindex(self, corpus_dir: Path, index_path: Path) -> dict:
         """Force a full re-index from scratch."""
@@ -95,6 +118,7 @@ class RulebookPipeline:
         question: str,
         context: Optional[List[ConversationTurn]] = None,
         question_number: int = 1,
+        document_id: Optional[str] = None,
     ) -> AskResponse:
         """
         Main Q&A pipeline.
@@ -115,22 +139,46 @@ class RulebookPipeline:
             )
 
         # ── Step 1: Expand the query with domain synonyms (improves recall) ──
-        expanded_query, expanded_terms = expand_query(question)
+        import re
+
+        contextual_question = question
+        if context and re.search(
+            r"(?i)^(what about|how about|and |why|when|how much|does that)|\b(it|that|this|those|they|these)\b",
+            question,
+        ):
+            previous = context[-1].question[:400]
+            contextual_question = f"Previous topic: {previous}\nFollow-up: {question}"
+        expanded_query, expanded_terms = expand_query(contextual_question)
         retrieval_query = expanded_query  # use expanded query for embedding
 
         # ── Step 2: Retrieve evidence ──────────────────────────────────
         top_k = int(os.getenv("TOP_K", "5"))
-        evidence = self.retrieval_service.retrieve(retrieval_query, top_k=top_k)
-        evidence_sufficient = self.retrieval_service.is_evidence_sufficient(evidence)
+        from app.services.embeddings import TFIDFEmbeddingProvider
+        from app.services.local_search import rank
 
-        # ── Step 3: Detect contradiction candidates ────────────────────
-        # Only check top evidence for contradictions
-        top_evidence = evidence[:5]
-        conflict_candidates = find_conflict_candidates(top_evidence)
+        local = isinstance(self.embedding_provider, TFIDFEmbeddingProvider)
+        comparison = None
+        if local or self.hybrid:
+            evidence, evidence_sufficient, conflict_candidates, comparison = rank(
+                self.passages or self.index.chunks,
+                contextual_question,
+                document_id,
+                top_k,
+                expanded_terms,
+                hybrid=self.hybrid,
+            )
+        else:
+            evidence = self.retrieval_service.retrieve(
+                retrieval_query, top_k=top_k, document_id=document_id
+            )
+            evidence_sufficient = self.retrieval_service.is_evidence_sufficient(
+                evidence
+            )
+            conflict_candidates = find_conflict_candidates(evidence[:5])
 
         # ── Step 4: LLM reasoning over evidence ───────────────────────
         llm_result = self.llm_provider.analyze(
-            question=question,
+            question=contextual_question,
             evidence=evidence,
             conflict_candidates=conflict_candidates,
             evidence_sufficient=evidence_sufficient,
@@ -153,6 +201,26 @@ class RulebookPipeline:
             llm_analysis=llm_conflicts_raw if llm_conflicts_raw else None,
         )
 
+        if comparison and conflict_candidates and self.llm_provider_name == "mock":
+            conflicts = build_conflict_details(conflict_candidates)
+        if (local or self.hybrid) and self.llm_provider_name == "mock":
+            from app.services.local_search import excerpt, explain_pair
+
+            if comparison and conflicts:
+                answer, conditional = explain_pair(comparison, conflict_candidates[0])
+                explanation = answer
+                conflicts[0].explanation = answer
+                conflicts[0].precedence_found = conditional
+                if conditional:
+                    conflicts[0].precedence_rule = answer
+                    warning = "General rule and conditional exception. Check the approval requirements."
+            elif response_type == "SUPPORTED" and evidence:
+                answer = excerpt(evidence[0], contextual_question)
+                explanation = "Selected excerpt from the highest ranked passage. Check the complete section for exceptions."
+            elif response_type == "INSUFFICIENT":
+                explanation = "The indexed passages do not cover enough of the question to answer reliably."
+                warning = "Any passages shown are search matches only."
+
         # ── Step 6: Final override checks ──────────────────────────────
         # If LLM says SUPPORTED but we have conflicts → upgrade to CONFLICTING
         if response_type == "SUPPORTED" and conflicts:
@@ -165,7 +233,7 @@ class RulebookPipeline:
             confidence = max(0.1, confidence - 0.3)
 
         # ── Step 7: Compute multi-dimensional confidence breakdown ──────
-        top_sim = evidence[0].similarity if evidence else 0.0
+        top_sim = max((item.similarity for item in evidence), default=0.0)
         consistency = max(0.0, 1.0 - 0.25 * len(conflicts))
         strong_evidence = [e for e in evidence if e.similarity >= 0.5]
         coverage = min(1.0, len(strong_evidence) / 5.0)
@@ -182,6 +250,9 @@ class RulebookPipeline:
 
         return AskResponse(
             question=question,
+            retrieval_mode=(
+                self.hybrid.name if self.hybrid else ("lexical" if local else "vector")
+            ),
             response_type=response_type,
             answer=answer,
             explanation=explanation,
@@ -190,8 +261,12 @@ class RulebookPipeline:
             evidence=evidence,
             conflicts=conflicts,
             warning=warning,
-            llm_provider=self.llm_provider_name,
-            expanded_query=expanded_query if expanded_terms else None,
+            llm_provider=(
+                "mock (provider fallback)"
+                if llm_result.get("fallback")
+                else self.llm_provider_name
+            ),
+            expanded_query=expanded_query,
             expanded_terms=expanded_terms,
             suggestions=suggestions,
             question_number=question_number,
@@ -200,25 +275,36 @@ class RulebookPipeline:
     @property
     def stats(self) -> dict:
         if not self.index.is_built():
-            return {"chunk_count": 0, "document_count": 0, "documents": [], "index_loaded": False}
+            return {
+                "chunk_count": 0,
+                "document_count": 0,
+                "documents": [],
+                "index_loaded": False,
+            }
 
         doc_ids = list(dict.fromkeys(c.document_id for c in self.index.chunks))
         docs = []
         for doc_id in doc_ids:
             chunks_for_doc = [c for c in self.index.chunks if c.document_id == doc_id]
-            docs.append({
-                "document_id": doc_id,
-                "document_title": chunks_for_doc[0].document_title,
-                "filename": chunks_for_doc[0].filename,
-                "chunk_count": len(chunks_for_doc),
-            })
+            docs.append(
+                {
+                    "document_id": doc_id,
+                    "document_title": chunks_for_doc[0].document_title,
+                    "filename": chunks_for_doc[0].filename,
+                    "chunk_count": len(chunks_for_doc),
+                }
+            )
 
         return {
             "chunk_count": len(self.index.chunks),
             "document_count": len(doc_ids),
             "documents": docs,
             "index_loaded": True,
-            "embedding_model": os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2"),
+            "embedding_model": (
+                "tfidf"
+                if type(self.embedding_provider).__name__ == "TFIDFEmbeddingProvider"
+                else os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+            ),
         }
 
 

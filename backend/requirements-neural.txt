@@ -1,0 +1,2 @@
+-r requirements-local.txt
+sentence-transformers>=3.4,<6

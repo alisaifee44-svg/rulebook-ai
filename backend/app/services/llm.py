@@ -215,7 +215,7 @@ class OpenAIProvider(LLMProvider):
         except Exception as e:
             logger.error(f"OpenAI error: {e}")
             # Fall back to mock
-            return MockProvider().analyze(question, evidence, conflict_candidates, evidence_sufficient)
+            return dict(MockProvider().analyze(question, evidence, conflict_candidates, evidence_sufficient), fallback=True)
 
 
 class GeminiProvider(LLMProvider):
@@ -250,7 +250,7 @@ class GeminiProvider(LLMProvider):
             return json.loads(raw)
         except Exception as e:
             logger.error(f"Gemini error: {e}")
-            return MockProvider().analyze(question, evidence, conflict_candidates, evidence_sufficient)
+            return dict(MockProvider().analyze(question, evidence, conflict_candidates, evidence_sufficient), fallback=True)
 
 
 def build_llm_provider() -> tuple[LLMProvider, str]:

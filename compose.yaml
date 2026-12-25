@@ -1,0 +1,10 @@
+services:
+  desk:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      READ_ONLY: "0"
+    volumes:
+      - policies:/app/data/uploads
+volumes:
+  policies:

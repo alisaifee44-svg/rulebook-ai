@@ -55,7 +55,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="University Rulebook AI",
     description="Evidence-based Q&A system over a university rulebook. Detects contradictions and reports insufficient evidence — never hallucinates.",
-    version="1.0.0",
+    version="4.0.0",
     lifespan=lifespan,
 )
 
@@ -70,6 +70,8 @@ app.add_middleware(
 )
 
 # API routes
+from app.api.imports import router as imports_router
+app.include_router(imports_router)
 app.include_router(router)
 
 # ─── Serve frontend static build (optional) ──────────────────────────────────

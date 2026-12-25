@@ -73,6 +73,7 @@ class ConversationTurn(BaseModel):
 # ──────────────────────── API Request / Response ───────────────────────
 
 class AskRequest(BaseModel):
+    document_id: Optional[str] = Field(None, min_length=1, max_length=256)
     question: str = Field(..., min_length=1, max_length=2000)
     context: Optional[List[ConversationTurn]] = None  # Last N turns for context
 
@@ -81,6 +82,7 @@ ResponseType = Literal["SUPPORTED", "CONFLICTING", "INSUFFICIENT"]
 
 
 class AskResponse(BaseModel):
+    retrieval_mode: str = "vector"
     question: str
     response_type: ResponseType
     answer: str
@@ -101,6 +103,9 @@ class AskResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
+    read_only: bool = False
+    search: str = "classic"
+    reranker: bool = False
     status: str
     llm_provider: str
     embedding_provider: str

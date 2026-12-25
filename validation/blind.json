@@ -1,0 +1,11 @@
+{"corpus":"corpus","cases":[
+{"question":"How long is a makerspace reservation?","type":"SUPPORTED","answer":["90 minutes"],"evidence":["90 minutes"]},
+{"question":"How much do instrument lockers cost?","type":"SUPPORTED","answer":["320"],"evidence":["320"]},
+{"question":"When does the Friday shuttle leave the north gate?","type":"SUPPORTED","answer":["18:40"],"evidence":["18:40"]},
+{"question":"Which form is required for darkroom access?","type":"SUPPORTED","answer":["induction"],"evidence":["induction"]},
+{"question":"When do tennis courts close on weekdays?","type":"SUPPORTED","answer":["21:00"],"evidence":["21:00"]},
+{"question":"Does the makerspace provide free 3D printer filament?","type":"INSUFFICIENT"},
+{"question":"Where can I charge an electric scooter?","type":"INSUFFICIENT"},
+{"question":"Do instrument lockers include insurance?","type":"INSUFFICIENT"},
+{"question":"How much is a weekend shuttle ticket?","type":"INSUFFICIENT"},
+{"question":"Are swimming lessons available?","type":"INSUFFICIENT"}]}

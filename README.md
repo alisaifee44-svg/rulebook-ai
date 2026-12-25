@@ -1,480 +1,64 @@
-# 📚 University Rulebook Intelligence
+# Rulebook AI 4.0
+A single-user policy reader with passage search, document-specific Q&A, comparisons and citations. Built with React, TypeScript, FastAPI, NumPy and sqlite-vec. The bundled university is fictional.
 
-> **Evidence-based policy Q&A system with semantic retrieval, contradiction detection, and source attribution.**
->
-> This is NOT a normal chatbot. It cannot hallucinate university policy.
+## Windows • first run
+1. Extract everything into a **new** folder. Keep 3.1 as a backup. Install 64-bit Python 3.11 or 3.12 with the Windows launcher or PATH enabled.
+2. Double-click **Start-Rulebook.bat**. The first launch needs internet to install dependencies into backend/.venv. Keep the terminal open. The compiled UI is included, so Node is optional.
+3. When startup finishes open http://127.0.0.1:8000. If another version occupies this port, stop that server first. Stop with Ctrl+C.
+4. Open **Library → Import policy**. Select a text-based PDF (80 pages maximum), UTF-8 TXT or Markdown file. Wait for indexing and click **Ask this document**. Clear scope or start a new question to search across the library. Try **validation/corpus/Facilities.md** and ask "When do tennis courts close on weekdays?" Open the cited section and verify the time.
+5. The info button shows the active search and answer providers. Ctrl+K opens search. Appearance offers four palettes, System, focus mode and reading size. Esc exits focus mode. Export an answer as Markdown or use Print / PDF.
 
----
+## Data boundaries
+Only use trusted files you have permission to process. Each import accepts up to 5 MiB and 120,000 characters. The local collection has a 1 MB serialized text limit. Scans need OCR before import. PDF page text is extracted without layout guarantees. The extracted sections live in data/uploads, not the original files. The server rebuilds the in-memory index after changes and on launch. Remove selected deletes the extracted copy. History, bookmarks, votes and excerpts in this browser are separate. Remove those in History when needed.
 
-## 🎯 What This Project Does
+Use only as a local single-user application. The server has no accounts, tenant separation or public upload protections. Every visitor with server access can read its collection. Keep it on loopback. Optional cloud models may receive queries and documents. Do not put private keys in frontend files or commit backend/.env. A public deployment would require access controls and resource limits.
 
-Most AI assistants answer questions by having an LLM generate a confident response from memory.
-**This system is fundamentally different.**
-
-| Normal Chatbot | This System |
-|---|---|
-| Question → LLM → Confident answer | Question → Retrieve evidence → Detect conflicts → LLM reasons over evidence → Answer + citations + similarity + warnings |
-| LLM is the source of truth | **Evidence is the source of truth** |
-| May hallucinate policy | Cannot invent policy not in the corpus |
-| No citations | Every answer shows exact passages + section refs + similarity scores |
-| No contradiction handling | Detects conflicting provisions and reports them explicitly |
-
----
-
-## 🏗️ Architecture
+## Architecture
 
 ```mermaid
-graph TD
-    Q[User Question + History Context] --> API[FastAPI Backend]
-    API --> EXP[Query Expansion Engine\nAcronyms + Domain Synonyms]
-    EXP --> EMB[Embed Query\nsentence-transformers all-MiniLM-L6-v2]
-    EMB --> SIM[Cosine Similarity Retrieval\nNumPy L2 Matrix]
-    SIM --> TOP[Top-K Evidence Chunks]
-    TOP --> CONTRA[Contradiction Analyzer\nDeterministic + LLM]
-    TOP --> CONF[Multi-Metric Confidence Engine\nRetrieval + Consistency + Coverage]
-    TOP --> SUGG[Follow-up Suggestion Generator\nTopic-Aware Next Questions]
-    CONTRA --> CLASS{Classify Response}
-    CLASS -->|Consistent| A[TYPE A: SUPPORTED]
-    CLASS -->|Conflicting| B[TYPE B: CONFLICTING]
-    CLASS -->|No evidence| C[TYPE C: INSUFFICIENT]
-    A --> LLM[LLM Reasoning Engine\nOpenAI / Gemini / Mock]
-    B --> LLM
-    C --> LLM
-    LLM --> RESP[Rich Structured JSON Response]
-    RESP --> UI[React Frontend v2\nSidebar, Stats, Ring, Term Highlights]
+flowchart LR
+  Library[Upload or bundled policies] --> Sections[Pages and numbered clauses]
+  Sections --> BM[BM25 and heading boosts]
+  Sections --> V[LSA or neural embeddings]
+  V --> DB[(SQLite with sqlite-vec)]
+  Q[Question and document scope] --> BM
+  Q --> DB
+  DB --> F[Weighted reciprocal rank fusion]
+  BM --> F
+  F --> C[Optional cross-encoder]
+  C --> Gate[Term coverage and rule comparison]
+  Gate --> A[Extractive answer or configured LLM]
+  A --> UI[Answer and source reader]
 ```
 
----
+The default local mode uses latent semantic analysis (LSA) fitted to the current passages and an in-memory SQLite vector store. It computes exact cosine distances for a small collection. Rank fusion weights lexical results twice as heavily as vector results, with up to 20 candidates from each. Optional reranking scores up to ten candidates. A coverage guard protects the lexical anchor. The fallback provider name “mock” means deterministic excerpts and rule-based comparisons. No external model or API key is needed. Conditional exceptions and inconsistent numeric provisions are distinguished heuristically. This is not a general logical proof system.
 
-## 🌟 Key Features (v2)
-
-- 🔍 **Zero-Hallucination Semantic Retrieval**: Uses `sentence-transformers` and transparent NumPy cosine similarity. If the policy isn't in the rulebook, the system explicitly tells you.
-- ⚖️ **Contradiction Detection**: Flags conflicting clauses (e.g. 75% standard vs 60% medical exemption, differing supplementary fees).
-- 🎯 **Multi-Metric Confidence Scoring**: Real-time confidence breakdown analyzing retrieval score, cross-chunk consistency, and topic coverage.
-- 💡 **Dynamic Follow-Up Suggestions**: Generates topic-aware related questions for deeper exploration based on retrieved context.
-- 🔤 **Domain Query Expansion**: Expands queries with academic terminology and synonyms for increased recall.
-- 🖍️ **Evidence Term Highlighting**: Matches and highlights key search terms inside policy evidence cards.
-- 📜 **Session History & Conversation Context**: Preserves previous Q&A turns, question counters, and provides quick history recall.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Backend | Python 3.11+, FastAPI, Uvicorn |
-| Embeddings | sentence-transformers (`all-MiniLM-L6-v2`) — **fully local** |
-| Vector Search | NumPy cosine similarity matrix — **no external DB needed** |
-| LLM | Configurable: OpenAI / Gemini / **Mock (no key needed)** |
-| Frontend | React 18 + Vite (Vanilla CSS Design System) |
-| Testing | pytest (44 comprehensive unit tests) |
-| Corpus | 8 synthetic policy documents, 8,500+ words, 134 chunks |
-
----
-
-## 📁 Project Structure
-
+## Local development
+Use Python 3.12 and Node 22. The launcher copies .env.example to backend/.env on first run. On Linux/macOS copy it manually, then from backend:
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-local.txt -r requirements-test.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
-rulebook-ai/
-├── backend/
-│   ├── app/
-│   │   ├── main.py                    ← FastAPI app with lifespan init
-│   │   ├── api/
-│   │   │   └── routes.py              ← All API endpoints (/ask, /health, /stats, etc.)
-│   │   ├── services/
-│   │   │   ├── ingestion.py           ← Parse MD / TXT / PDF documents
-│   │   │   ├── chunking.py            ← Split into overlapping chunks
-│   │   │   ├── embeddings.py          ← Local sentence-transformers / OpenAI / TF-IDF
-│   │   │   ├── retrieval.py           ← NumPy cosine similarity index
-│   │   │   ├── contradiction.py       ← Deterministic conflict detection
-│   │   │   ├── query_expansion.py     ← Academic terminology query expander
-│   │   │   ├── suggestions.py         ← Topic-based follow-up question generator
-│   │   │   ├── llm.py                 ← LLM providers (OpenAI / Gemini / Mock)
-│   │   │   └── pipeline.py            ← Pipeline orchestrator
-│   │   └── models/
-│   │       └── schemas.py             ← Pydantic schemas (AskRequest, AskResponse, etc.)
-│   ├── tests/
-│   │   └── test_core.py               ← 44 pytest tests (all passing)
-│   ├── requirements.txt
-│   └── pyproject.toml
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx                    ← Main layout with stats, sidebar, search
-│   │   ├── index.css                  ← Glassmorphism dark-mode styling
-│   │   ├── hooks/
-│   │   │   └── useSessionHistory.js   ← LocalStorage session persistence hook
-│   │   └── components/
-│   │       ├── ResponseBadge.jsx      ← Status indicator (Supported, Conflicting, Insufficient)
-│   │       ├── EvidenceCard.jsx       ← Evidence card with term highlights
-│   │       ├── ConfidenceRing.jsx     ← Circular SVG progress score ring
-│   │       ├── ConfidenceBreakdown.jsx← 4-bar confidence breakdown
-│   │       ├── RelatedQuestions.jsx   ← Interactive follow-up question chips
-│   │       ├── QueryExpansionBadge.jsx← Visual expander indicators
-│   │       ├── HistorySidebar.jsx     ← Collapsible conversation history drawer
-│   │       ├── ConflictMap.jsx        ← Interactive conflict visualization
-│   │       └── ConflictDetail.jsx     ← Contradiction explanation card
-│   ├── index.html
-│   ├── package.json
-│   └── vite.config.js
-│
-├── data/
-│   ├── corpus/                        ← 8 policy documents (MD, TXT, PDF)
-│   ├── processed/                     ← Serialized vector index (index.pkl)
-│   └── evaluation/
-│   └── generate_pdf.py          ← Create PDF corpus document
-│
-├── evaluate.py                  ← Standalone evaluation script
-├── .env.example                 ← Environment variable template
-├── .gitignore
-└── README.md
+In frontend use npm ci, npm run dev for Vite with the local proxy, or npm run build for the static bundle. On Windows setup.bat rebuilds the frontend. Use npm test with the local server running. For a separate browser suite run npx playwright install chromium and npm run e2e with Python dependencies active. The suite launches a separate temporary server on port 8942. Run python -m pytest -q in backend or run_tests.bat on Windows. See EVALUATION.md for metrics and reproduction.
+
+## Optional neural search
+Stop the server. In the extracted root, use Windows Command Prompt:
+```bat
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-neural.txt
 ```
-
----
-
-## 📖 Corpus Details
-
-**8 synthetic documents — clearly labeled "SYNTHETIC DEMO DATA — NOT OFFICIAL UNIVERSITY POLICY"**
-
-| Document | Format | Key Topics |
-|---|---|---|
-| Attendance Policy | Markdown | Attendance thresholds, medical exemption, duty leave |
-| Examination Rules | Markdown | Grading, supplementary exams, fees, misconduct |
-| Leave & Misconduct | Plain Text | Leave types, attendance calculation, academic integrity |
-| Scholarship Policy | Markdown | Merit, need-based, revocation |
-| Hostel, Disciplinary & Grievance | Markdown | Curfew, visitors, grievance procedure |
-| Course, Library & Societies | Markdown | Registration, borrowing limits, withdrawals |
-| Fee Structure | Plain Text + Tables | Tuition, late fees, refunds |
-| Academic Probation | Plain Text | Probation grounds, conditions, suspension |
-
-**Total: ~8,500+ words**
-
----
-
-## ⚡ Three Intentional Contradictions
-
-| ID | Topic | Section A | Section B | Conflict |
-|---|---|---|---|---|
-| C-001 | Attendance Threshold | §3.2 | §7.4 | General rule: 75% required. Medical exemption implies: 60% sufficient. |
-| C-002 | Supplementary Exam Fee | §9.1 | §12.3 | §9.1 says Rs.500. §12.3 says Rs.750 for the same fee. |
-| C-003 | Medical Leave & Attendance | §2.2 / §4.4 | §6.2 | §2.2 says medical leave counts as absence. §6.2 says MERC-approved leave is excluded from the denominator. |
-
----
-
-## 🔍 How Retrieval Works
-
-1. **All corpus documents** are parsed → cleaned → chunked into 120-word overlapping windows
-2. **Each chunk** is encoded with sentence-transformers (`all-MiniLM-L6-v2`) → 384-dim float32 vector
-3. **Chunk vectors** are L2-normalized and stored in a NumPy matrix on disk (`data/processed/index.pkl`)
-4. **At query time**: the question is encoded → cosine similarity is computed against all chunks → top-K chunks returned
-5. **Similarity scores** are shown to the user as a percentage (0–100%)
-
-**No FAISS, no Chroma, no Pinecone.** The entire retrieval is transparent NumPy.
-
----
-
-## ⚡ How Contradiction Detection Works
-
-1. **Retrieve** top-K evidence chunks
-2. **Pattern analysis**: check if any two chunks contain numeric rules or eligibility statements
-3. **Numeric disagreement**: extract numbers/percentages — if two chunks address the same topic but cite different values → candidate conflict
-4. **LLM verification** (if configured): send candidate pairs to the LLM with a strict prompt → LLM returns **structured JSON** (not prose)
-5. **Validation**: the JSON is validated; the application state is controlled by the validated result — not by LLM prose
-6. **Deterministic fallback**: if LLM unavailable (mock mode), deterministic rules produce the conflict report
-
----
-
-## 📊 Three Response Types
-
-### TYPE A — SUPPORTED
-> The retrieved evidence is consistent and sufficient to answer.
-
-Shows: answer, supporting passages, section refs, similarity scores
-
-### TYPE B — CONFLICTING
-> Two or more passages contain materially inconsistent rules.
-
-Shows: both passages, section refs, similarity scores, conflict explanation, precedence determination
-
-### TYPE C — INSUFFICIENT
-> The corpus does not contain enough information to answer.
-
-Shows: "Insufficient evidence in the provided rulebook." + closest passages (clearly labeled as insufficient)
-**Never hallucinates policy.**
-
----
-
-## 🚀 Installation
-
-### Prerequisites
-- Python 3.11+
-- Node.js 18+
-
-### Backend Setup
-
-```bash
-cd rulebook-ai/backend
-pip install -r requirements.txt
+Set each variable once in backend/.env and restart:
+```ini
+SEARCH_MODE=hybrid
+EMBEDDING_PROVIDER=sentence-transformers
+EMBEDDING_MODEL=all-MiniLM-L6-v2
+RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
 ```
+The first load needs model downloads and additional RAM. Leave RERANKER_MODEL empty to disable reranking. Verify hybrid-neural and reranker in /api/health. Failure to load embeddings may fall back to LSA. A missing requested reranker can block startup. Set SEARCH_MODE=classic and EMBEDDING_PROVIDER=tfidf to run lexical search only. The former requirements.txt is retained for reference, not used by the launcher. Existing external generation adapters require compatible provider SDKs, API keys and currently available model IDs. No live provider is configured.
 
-### Frontend Setup
+## Containers and CI
+docker compose up --build binds to 127.0.0.1:8000 with a named volume for imported text. The bare image defaults to read-only document management. Keep one worker. GitHub Actions checks the build, backend, evaluation, integration tests, browser suite and image build after you push the source. No deployment credentials are included.
 
-```bash
-cd rulebook-ai/frontend
-npm install
-```
-
-### Optional: Generate PDF Corpus Document
-```bash
-pip install reportlab   # or: pip install fpdf2
-python scripts/generate_pdf.py
-```
-
----
-
-## ⚙️ Configuration
-
-Copy `.env.example` to `backend/.env` and edit:
-
-```bash
-cp .env.example backend/.env
-```
-
-| Variable | Default | Description |
-|---|---|---|
-| `LLM_PROVIDER` | `mock` | `mock` / `openai` / `gemini` |
-| `OPENAI_API_KEY` | — | Required if `LLM_PROVIDER=openai` |
-| `GEMINI_API_KEY` | — | Required if `LLM_PROVIDER=gemini` |
-| `OPENAI_MODEL` | `gpt-4o-mini` | OpenAI model name |
-| `GEMINI_MODEL` | `gemini-1.5-flash` | Gemini model name |
-| `EMBEDDING_PROVIDER` | `sentence-transformers` | `sentence-transformers` / `openai` |
-| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Embedding model |
-| `TOP_K` | `5` | Number of evidence chunks to retrieve |
-| `INSUFFICIENT_THRESHOLD` | `0.35` | Similarity below this → insufficient |
-
-> **Demo Mode**: Leave `LLM_PROVIDER=mock` to run without any API key.
-> The mock provider uses deterministic rules to generate realistic responses.
-
----
-
-## 🏃 Running the Application
-
-### Start Backend
-
-```bash
-cd rulebook-ai/backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-The backend will:
-1. Load all corpus documents from `data/corpus/`
-2. Parse, chunk, and embed them (downloads ~90MB model on first run)
-3. Save the index to `data/processed/index.pkl`
-4. Start serving at `http://localhost:8000`
-
-### Start Frontend
-
-```bash
-cd rulebook-ai/frontend
-npm run dev
-```
-
-Frontend serves at `http://localhost:5173`
-
-### API Docs
-
-Visit `http://localhost:8000/docs` for interactive Swagger UI.
-
----
-
-## 🧪 Running Tests
-
-```bash
-cd rulebook-ai/backend
-pytest tests/ -v
-```
-
-**Comprehensive Test Coverage (44 Passing Tests):**
-- ✅ Cosine similarity correctness & L2 vector normalization
-- ✅ Chunking with metadata preservation & sliding window overlap
-- ✅ Multi-format corpus ingestion (Markdown, Plain Text, PDF)
-- ✅ Contradiction candidate detection & numeric policy conflict identification
-- ✅ Vector index build, serialization, deserialization, and retrieval
-- ✅ Query expansion engine (acronyms, synonyms, preservation)
-- ✅ Topic-based follow-up question generator
-- ✅ Multi-metric confidence score calculation (retrieval + consistency + coverage)
-- ✅ Response classification (SUPPORTED / CONFLICTING / INSUFFICIENT)
-- ✅ All API endpoints (/api/ask, /api/health, /api/stats, /api/documents)
-- ✅ Malformed input handling & empty question rejection
-- ✅ Mock mode deterministic fallback (100% testable without API keys)
-
----
-
-## 📈 Running Evaluation
-
-```bash
-cd rulebook-ai
-python evaluate.py
-```
-
-**Expected output:**
-```
-SUPPORTED      [████████████████░░░░] 8/10  (80%)
-CONFLICTING    [██████████████████░░] 9/10  (90%)
-INSUFFICIENT   [████████████████████] 23/25 (92%)
-
-OVERALL: 40/45 correct
-ACCURACY: 88.9%
-```
-
-Evaluation runs all 45 questions (10 supported + 10 conflicting + 25 insufficient) against the live pipeline.
-**Numbers come from actual tests — not fabricated.**
-
----
-
-## 🎬 Demo Questions
-
-### CASE 1 — Normal Answer (SUPPORTED)
-> "What attendance percentage is required for examination eligibility?"
-
-Expected: `SUPPORTED` | Shows §3.2 passage | Similarity ~88% | Confidence Breakdown displayed
-
-### CASE 2 — Contradiction (CONFLICTING)
-> "I have 68% attendance and an approved medical condition. Can I appear for the examination?"
-
-Expected: `CONFLICTING` | Shows §3.2 (75%) vs §7.4 (60%) | Conflict map displayed
-
-### CASE 3 — Unknown (INSUFFICIENT)
-> "Can I miss my exam because of my cousin's wedding?"
-
-Expected: `INSUFFICIENT` | System says no policy exists | No hallucination
-
-### More Demo Questions
-- "What is the fee for registering for a supplementary examination?" → CONFLICTING (§9.1 vs §12.3)
-- "How many books can an undergraduate student borrow?" → SUPPORTED (§4.1)
-- "What is the curfew time for hostel students?" → SUPPORTED (§3.1)
-- "Does approved medical leave count toward my attendance?" → CONFLICTING (§2.2 vs §6.2)
-- "Can I install an air conditioner in my hostel room?" → INSUFFICIENT
-
----
-
-## 🔌 API Reference
-
-### `POST /api/ask`
-```json
-{
-  "question": "What is the minimum attendance requirement?",
-  "question_number": 1,
-  "context": [
-    {
-      "question": "Earlier question...",
-      "answer": "Earlier answer..."
-    }
-  ]
-}
-```
-
-Response:
-```json
-{
-  "question": "What is the minimum attendance requirement?",
-  "response_type": "SUPPORTED",
-  "answer": "Based on Section 3 of Demo University Academic Attendance Policy: Students must maintain a minimum aggregate attendance of 75%...",
-  "explanation": "Retrieved passages consistently support this requirement. Confidence is based on semantic similarity of 70%.",
-  "confidence": 0.803,
-  "confidence_breakdown": {
-    "retrieval": 0.703,
-    "consistency": 1.0,
-    "coverage": 1.0,
-    "overall": 0.803
-  },
-  "evidence": [
-    {
-      "chunk_id": "dba9f797d3a1",
-      "document": "DUAP-2024-01",
-      "document_title": "Demo University Academic Attendance Policy",
-      "section": "3",
-      "section_title": "Minimum Attendance Requirements",
-      "similarity": 0.7027,
-      "text": "Students must maintain a minimum aggregate attendance of 75% in each subject..."
-    }
-  ],
-  "conflicts": [],
-  "warning": null,
-  "llm_provider": "mock",
-  "expanded_query": "What is the minimum attendance requirement? present absent",
-  "expanded_terms": ["present", "absent"],
-  "suggestions": [
-    "What happens if a student's attendance falls below the minimum requirement?",
-    "Are there any exemptions to the attendance requirement?",
-    "How is attendance calculated for subjects with practicals?"
-  ],
-  "question_number": 1
-}
-```
-
-### Other Endpoints
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/health` | GET | System status |
-| `/api/stats` | GET | Index statistics |
-| `/api/documents` | GET | List indexed documents |
-| `/api/reindex` | POST | Force re-index from corpus |
-| `/api/evaluate` | POST | Run evaluation dataset |
-| `/api/reset` | POST | Clear pipeline from memory |
-
----
-
-## ⚠️ Known Limitations
-
-1. **Corpus is synthetic** — does not represent any real university's official policy
-2. **Contradiction detection is heuristic** — relies on numeric rule patterns; sophisticated semantic contradictions may be missed without a real LLM
-3. **Mock provider** — uses deterministic rules, not true language understanding; configure OpenAI or Gemini for best results
-4. **Embedding model size** — first run downloads ~90MB (sentence-transformers model); subsequent runs use the cached model
-5. **Index rebuild** — if corpus is changed, run `POST /api/reindex` to update the index
-6. **No authentication** — this is a demo; production use would require auth
-
----
-
-## 🔮 Future Improvements
-
-- Add more corpus documents (official public university regulations)
-- Implement hybrid retrieval (BM25 + semantic)
-- Add a graph-based contradiction map across the full corpus
-- Implement query expansion and re-ranking
-- Add support for PDF with complex layouts (tables, multi-column)
-- Deploy as a containerised service with Docker
-- Add user feedback loop to improve retrieval quality
-
----
-
-## 📜 Source Transparency
-
-All corpus documents are **synthetic demo data** created for this project. They are clearly labeled at the top of each document. No text is presented as official policy of any real university.
-
-See `data/corpus/sources.json` for full metadata, including the register of intentional contradictions.
-
----
-
-## 🧑‍💻 Key Design Principle
-
-```
-NORMAL CHATBOT:
-  Question → LLM → Confident answer (may be hallucinated)
-
-THIS SYSTEM:
-  Question
-    ↓ Retrieve evidence (cosine similarity)
-    ↓ Compare relevant rules (deterministic analysis)
-    ↓ Detect conflict (pattern + LLM verification)
-    ↓ Determine evidence status (sufficient / insufficient)
-    ↓ LLM reasoning over evidence ONLY
-    ↓ Answer + citations + similarity + warnings
-
-  The evidence is the source of truth.
-  The LLM is NOT the source of truth.
-```
-
----
-
-*Built for the University AI Developer Recruitment — Evidence-Based RAG Demo*
+## Routes
+GET /api/health, /api/library, /api/documents, /api/stats. POST /api/ask accepts question, optional document_id and context. POST /api/uploads accepts multipart field file. DELETE /api/uploads/{id} removes an imported policy. Mutations including reindex/reset require X-Rulebook-Action: manage and READ_ONLY=0. See /docs.
