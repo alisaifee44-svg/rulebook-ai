@@ -34,11 +34,13 @@ export function Manage({
     wait(true);
     say(file ? "Importing and indexing…" : "Rebuilding the collection…");
     try {
+      const cloud = import.meta.env.VITE_CLOUD === "1";
+      const body = file && cloud ? await (await import("./cloudImport")).extract(file) : data;
       const r = await fetch(
         api + "/api/uploads" + (file ? "" : "/" + doc?.document_id),
         {
           method: file ? "POST" : "DELETE",
-          body: file ? data : undefined,
+          body: file ? body : undefined,
           headers: { "X-Rulebook-Action": "manage" },
         },
       );
@@ -90,7 +92,7 @@ export function Manage({
         </button>
       )}
       <small role="status">
-        {msg || "PDF, TXT or MD · 5 MB max · Saved on this server"}
+        {msg || (import.meta.env.VITE_CLOUD === "1" ? "PDF, TXT or MD · 5 MB max · Only extracted text and its index are saved to your cloud library" : "PDF, TXT or MD · 5 MB max · Saved on this server")}
       </small>
     </div>
   );

@@ -1,5 +1,14 @@
-# Rulebook AI 4.0
-A single-user policy reader with passage search, document-specific Q&A, comparisons and citations. Built with React, TypeScript, FastAPI, NumPy and sqlite-vec. The bundled university is fictional.
+# Rulebook AI
+
+Ask a question about a policy, open the cited section and compare conflicting provisions. Try “How much is the supplementary exam fee?” in the fictional university library to see the ₹500 and ₹750 rules side by side.
+
+| Edition | Search | Storage and access |
+| --- | --- | --- |
+| [Cloud](cloud/README.md) | BM25 and sparse TF-IDF cosine retrieval with extractive answers | Cloudflare Worker, persistent D1, authenticated owner access |
+| Local 4.0 | BM25 and sqlite-vec with LSA or optional neural embeddings | FastAPI, local files, single user |
+
+Both editions use the React and TypeScript reader. The hosted library is private. To try a copy without an account, follow the local instructions below. Sample policies are fictional. Check the original document before acting on an answer.
+
 
 ## Windows • first run
 1. Extract everything into a **new** folder. Keep 3.1 as a backup. Install 64-bit Python 3.11 or 3.12 with the Windows launcher or PATH enabled.
@@ -8,12 +17,12 @@ A single-user policy reader with passage search, document-specific Q&A, comparis
 4. Open **Library → Import policy**. Select a text-based PDF (80 pages maximum), UTF-8 TXT or Markdown file. Wait for indexing and click **Ask this document**. Clear scope or start a new question to search across the library. Try **validation/corpus/Facilities.md** and ask "When do tennis courts close on weekdays?" Open the cited section and verify the time.
 5. The info button shows the active search and answer providers. Ctrl+K opens search. Appearance offers four palettes, System, focus mode and reading size. Esc exits focus mode. Export an answer as Markdown or use Print / PDF.
 
-## Data boundaries
+## Local data boundaries
 Only use trusted files you have permission to process. Each import accepts up to 5 MiB and 120,000 characters. The local collection has a 1 MB serialized text limit. Scans need OCR before import. PDF page text is extracted without layout guarantees. The extracted sections live in data/uploads, not the original files. The server rebuilds the in-memory index after changes and on launch. Remove selected deletes the extracted copy. History, bookmarks, votes and excerpts in this browser are separate. Remove those in History when needed.
 
 Use only as a local single-user application. The server has no accounts, tenant separation or public upload protections. Every visitor with server access can read its collection. Keep it on loopback. Optional cloud models may receive queries and documents. Do not put private keys in frontend files or commit backend/.env. A public deployment would require access controls and resource limits.
 
-## Architecture
+## Local architecture
 
 ```mermaid
 flowchart LR

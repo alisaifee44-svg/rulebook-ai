@@ -501,7 +501,7 @@ function App() {
           )}
           <button className="note" onClick={() => show("About Rulebook AI")}>
             {docs.some((d) => d.uploaded)
-              ? "Local library"
+              ? (import.meta.env.VITE_CLOUD === "1" ? "Private cloud library" : "Local library")
               : "Synthetic university policies"}{" "}
             · About
           </button>
@@ -569,8 +569,8 @@ function App() {
                   <br />
                 </>
               )}
-              Questions go to your configured FastAPI server. The included
-              policies are fictional. The default local provider uses rule-based
+              {import.meta.env.VITE_CLOUD === "1" ? "Your cloud library stores extracted passages and their search vectors. Questions are matched against your documents and the sample policies." : "Questions go to your configured FastAPI server."} The included
+              policies are fictional. The default provider uses rule-based
               answers. History, saved answers and feedback stay in this browser.
               Press Ctrl+K to search or Esc to exit focus mode.
             </p>

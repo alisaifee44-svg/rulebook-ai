@@ -27,6 +27,8 @@ jobs:
           cd frontend
           npm test
           npm run e2e
+      - run: cd frontend && VITE_CLOUD=1 npm run build -- --outDir ../cloud/client --emptyOutDir
+      - run: cd cloud && node build.mjs && node --test checks.mjs
       - run: docker build -t rulebook:ci .
       - uses: actions/upload-artifact@v4
         with:
