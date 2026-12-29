@@ -1,25 +1,22 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {DatabaseSync} from "node:sqlite";
+import {library} from "./sqlite.mjs";
 import {readFileSync} from "node:fs";
 import worker from "./dist/server/index.js";
-const db=new DatabaseSync(":memory:");
-db.exec(readFileSync("drizzle/0000_library.sql","utf8"));
-const DB={prepare(sql){
- const stmt=db.prepare(sql);
- return {bind(...args){return {
-   first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})
- }}};
+const DB=library(':memory:');
+const ASSETS={fetch(req){
+ const path=new URL(req.url).pathname;
+ return new Response(readFileSync('dist/public'+(path==='/'?'/index.html':path)));
 }};
 async function call(path,body,user="one",method=body?"POST":"GET",origin="https://demo.test"){
  const headers={origin,"X-Rulebook-Action":"manage"};
  if(user)headers["oai-authenticated-user-id"]=user;
- return worker.fetch(new Request("https://demo.test"+path,{method,headers,body:JSON.stringify(body)}),{DB});
+ return worker.fetch(new Request("https://demo.test"+path,{method,headers,body:JSON.stringify(body)}),{DB,ASSETS});
 }
 test("React entry, assets and health",async()=>{
  const html=await (await call("/")).text();
  for(const [,name] of html.matchAll(/(?:src|href)="([^"]+)"/g))assert.equal((await call(name)).status,200);
- assert.equal((await (await call("/api/health")).json()).document_count,8);
+ assert.equal((await (await call("/api/health")).json()).document_count,16);
 });
 test("retrieval, conflicts and abstention",async()=>{
  for(const [question,pattern] of [["What is the minimum attendance requirement?",/75%/],["How many books can I borrow?",/4 books/],["Scholarship requirements",/8.5/]]){
@@ -49,4 +46,27 @@ test("owner isolation, page citations and removal",async()=>{
 test("bad files and questions",async()=>{
  for(const pages of [[],[" "],["a".repeat(120001)],Array(81).fill("abc")])assert.equal((await call("/api/uploads",{name:"test.txt",pages})).status,400);
  assert.equal((await call("/api/ask",{question:" "})).status,400);
+});
+
+import {explain} from './assistant.mjs';
+test('both optional providers require cited output and preserve local evidence',async()=>{
+ const result=await (await call('/api/ask',{question:'When is rent due?'})).json();
+ const question='When is rent due?';
+ for(const provider of ['gemini','openai']){
+  const env={LLM_PROVIDER:provider,[provider.toUpperCase()+'_API_KEY']:'test-only',[provider.toUpperCase()+'_MODEL']:'fixture'};
+  let calls=0;
+  const mock=async(url,opts)=>{
+   calls++;assert.ok(opts.body.includes('Maple House'));
+   const text='Rent is due on the first [1].';
+   return Response.json(provider==='gemini'?{candidates:[{content:{parts:[{text}]}}]}:{choices:[{message:{content:text}}]});
+  };
+  const out=await explain(result,question,env,mock);
+  assert.equal(out.llm_provider,provider);assert.deepEqual(out.evidence,result.evidence);
+  for(const response_type of ['CONFLICTING','INSUFFICIENT'])await explain({...result,response_type},question,env,mock);
+  assert.equal(calls,1);
+  for(const response of [Response.json({}),new Response('',{status:429})]){
+   const fallback=await explain(result,question,env,async()=>response);
+   assert.equal(fallback.answer,result.answer);assert.ok(fallback.warning);
+  }
+ }
 });

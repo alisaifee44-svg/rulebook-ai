@@ -1,3 +1,4 @@
+import {fileURLToPath} from "node:url";process.chdir(fileURLToPath(new URL(".",import.meta.url)));
 import fs from 'node:fs';const {request}=await import('./dist/'+fs.readFileSync('dist/edition.txt','utf8')+'/reader.mjs');
 import assert from 'node:assert/strict';
 const ask=async(question,document_id)=>await (await request('/api/ask',{body:JSON.stringify({question,document_id})})).json();
@@ -34,3 +35,24 @@ for(const scene of ['morning','afternoon','evening','night']){
 }
 const library=await (await request('/api/library')).json();
 for(const id of ['sample-1','sample-3','sample-6'])assert.ok(library.find(doc=>doc.document_id===id)?.sections.length);
+const folder='dist/'+fs.readFileSync('dist/edition.txt','utf8');
+if(fs.existsSync(folder+'/connected.mjs')){
+ const entry=fs.readFileSync(folder+'/index-D9R1MVEL.js','utf8');
+ assert.ok(entry.includes('useLight(G,y,p,f)')&&entry.includes('from "./connected.mjs"'));
+ assert.ok(!entry.includes('Imports clear on refresh'));
+ const {request:remote,assistance}=await import('./'+folder+'/connected.mjs');
+ const saved=globalThis.fetch;
+ try{
+  let sent;
+  globalThis.fetch=async(url,opts)=>{sent=opts;return Response.json({generator:'gemini'})};
+  const f={jsxs:(type,props)=>props,jsx:(type,props)=>props};
+  const React={useState:value=>[value===null?'gemini':value,()=>{}],useEffect:()=>{}};
+  const switcher=assistance(f,React).children[0];
+  const askRemote=async()=>{await remote('/api/ask',{body:'{}'});return JSON.parse(sent.body).explain_with};
+  assert.equal(await askRemote(),undefined);
+  switcher.onChange({target:{checked:true}});
+  assert.equal(await askRemote(),'gemini');
+  switcher.onChange({target:{checked:false}});
+  assert.equal(await askRemote(),undefined);
+ }finally{globalThis.fetch=saved}
+}

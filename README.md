@@ -1,47 +1,56 @@
 # Rulebook AI
 
-**Ask a question, read the relevant clause, and check the answer against the original document.**
+**One interactive library for importing documents, asking questions and reading the evidence.**
 
-[Open the Grand Library](https://rulebook.artisticchutney64.chatgpt.site/) · [Download the project](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/main.zip) · [Technical guide](grand-library/README.md)
+[Download the unified app](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/unified-library.zip) · [Try the browser demo](https://rulebook.artisticchutney64.chatgpt.site/) · [Technical notes](grand-library/README.md)
 
-[![The Grand Library with morning light coming through the vaulted windows](grand-library/morning.webp)](https://rulebook.artisticchutney64.chatgpt.site/)
+![Morning in the Grand Library](grand-library/morning.webp)
 
-## Try it in your browser
+## Start here
 
-Open the [live project](https://rulebook.artisticchutney64.chatgpt.site/) without signing in or entering an API key. Search 16 fictional documents or import a text-based PDF, TXT or Markdown file.
+1. Install [Node.js 24](https://nodejs.org/) and extract the entire ZIP.
+2. On Windows, double-click **Start-Rulebook.bat**. On macOS or Linux run `node grand-library/start.mjs` in the extracted folder.
+3. Open [the library](http://127.0.0.1:8731/) if it does not open automatically. Keep the terminal open. Press Ctrl+C to stop.
 
-| Ask | What to check |
+No npm install, Python, database setup or API key is needed. Use Node 22.13+ on the 22.x line or Node 24+. The launcher builds the UI and checks its search engine before serving it on your computer.
+
+## Try it
+
+| Action | Result |
 | --- | --- |
-| When is rent due? | Open the cited clause in the Maple House rental agreement. |
-| When do the tennis courts close? | Compare weekday and weekend hours at Orchard Courts. |
-| How much is the supplementary exam fee? | Inspect both sample provisions for the conflicting ₹500 and ₹750 fees. |
+| Ask “When is rent due?” | Open the monthly rent clause in Maple House. |
+| Ask “When do the tennis courts close?” | Compare weekday and weekend hours. |
+| Ask “How much is the supplementary exam fee?” | Review the two conflicting sample provisions. |
+| Choose **Import document** | Add a text-based PDF, TXT or Markdown document. Choose **Ask this book** to narrow your question to it. |
 
-Hover over a flying book to open its cover. Select it to read the document, turn pages, or choose **Ask this book** to narrow the search. Appearance follows your local clock across Morning, Afternoon, Evening and Night. You can also choose a scene or pause background motion.
+The 16 included rulebooks are fictional examples. Hover over a flying book to open its cover, or select it to read. Use Appearance to choose Morning, Afternoon, Evening or Night, follow local time, or pause background motion.
 
-## How answers work
+## Optional AI explanations
 
-The public edition uses **extractive question answering**. It ranks passages with BM25, TF-IDF cosine similarity and query coverage, then quotes the strongest match with its source. It can report insufficient evidence. The fee conflict is a targeted sample check. Always read the original clause before relying on an answer.
+By default Rulebook ranks passages with BM25 and TF-IDF cosine similarity, then quotes a relevant source or reports insufficient evidence. The fee comparison is a targeted sample check. To add generated explanations in the same interface, configure **one** provider.
 
-Imported documents stay in the current browser tab and clear on refresh. History and saved excerpts may persist on the device. Clear them separately on a shared computer. Image-only scans need OCR first.
+After first launch, open the saved library folder printed in the terminal. On Windows paste `%USERPROFILE%\.rulebook-ai` into File Explorer. On macOS or Linux use `~/.rulebook-ai`. Create a plain text file named `assistant.env` there. Replace the placeholders with your own values. Keep the file outside Git.
 
-## Run the final interface locally
-
-Install [Node.js 22 or newer](https://nodejs.org/), extract the full ZIP, then double-click **Open-Grand-Library.bat** on Windows. On macOS or Linux, run this from the extracted project folder and open the printed address.
-
-```sh
-node grand-library/start.mjs
+```ini
+LLM_PROVIDER=openai
+OPENAI_API_KEY=your_private_key
+OPENAI_MODEL=your_chat_completions_model_id
 ```
 
-The launcher builds the library, runs checks and serves it on your computer. Keep the terminal open. Press Ctrl+C to stop. No npm install, Python setup or database is required for this edition.
+For Gemini instead, use these settings.
 
-## Choose an edition
+```ini
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_private_key
+GEMINI_MODEL=your_generate_content_model_id
+```
 
-| Edition | Where it runs | Answer engine |
-| --- | --- | --- |
-| [Grand Library](grand-library/) | Public site or local browser | Extractive search with citations and tab-local imports |
-| [Python application](LOCAL.md) | Single-user FastAPI server with a separate interface | Hybrid retrieval with optional OpenAI or Gemini adapters |
-| [Private cloud](cloud/README.md) | Cloudflare Worker and D1 | Extractive search with persistent, authenticated storage |
+Restart Rulebook, open the theme menu and select **Explain with OpenAI** or **Explain with Gemini**. The switch appears when the server sees a provider, key and model. This does not validate credentials. Each refresh resets consent. For supported questions, enabling this sends the question and up to three retrieved passages to your provider and may incur charges. Avoid confidential data. Check every generated answer against the original sources. If a request fails or a citation is missing, the app keeps the local answer.
 
-The public link runs the Grand Library. Generative AI is optional in the Python application and requires a compatible SDK, model and key. Its default provider is local. No external model is connected to the public site.
+## Your data
 
-[Python evaluation](EVALUATION.md) · [Browser checks](grand-library/check.mjs) · [Search implementation](grand-library/search.mjs)
+The local app saves extracted text and search data in `library.sqlite` in the saved library folder. It does not keep the original PDF. Remove documents in Library and clear history and saved excerpts separately in the same browser. The local server is intended for one user on loopback only.
+
+The public demo uses the same library design with tab-only imports and extractive answers. It has no API key or access to your computer's database. For authenticated cloud hosting, see [the deployment contract](cloud/README.md). Local and hosted stores do not sync.
+
+For maintainers, the earlier [Python retrieval experiments](LOCAL.md) remain available via `Start-Rulebook.bat --python`. They are outside the normal launch path.

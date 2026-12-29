@@ -14,7 +14,7 @@ Both editions use the React and TypeScript reader. The Cloudflare edition is pri
 
 ## Windows • first run
 1. Extract everything into a **new** folder. Install 64-bit Python 3.11 or 3.12 with the Windows launcher or PATH enabled.
-2. Double-click **Start-Rulebook.bat**. The first launch needs internet to install dependencies into backend/.venv. Keep the terminal open. The compiled UI is included, so Node is optional.
+2. Run **Start-Rulebook.bat --python** in Command Prompt. The first launch needs internet to install dependencies into backend/.venv. Keep the terminal open. The compiled UI is included, so Node is optional.
 3. When startup finishes open http://127.0.0.1:8000. If another version occupies this port, stop that server first. Stop with Ctrl+C.
 4. Open **Library → Import policy**. Select a text-based PDF (80 pages maximum), UTF-8 TXT or Markdown file. Wait for indexing and click **Ask this document**. Clear scope or start a new question to search across the library. Try **validation/corpus/Facilities.md** and ask "When do tennis courts close on weekdays?" Open the cited section and verify the time.
 5. The info button shows the active search and answer providers. Ctrl+K opens search. Appearance offers four palettes, System, focus mode and reading size. Esc exits focus mode. Export an answer as Markdown or use Print / PDF.
@@ -73,3 +73,4 @@ docker compose up --build binds to 127.0.0.1:8000 with a named volume for import
 
 ## Routes
 GET /api/health, /api/library, /api/documents, /api/stats. POST /api/ask accepts question, optional document_id and context. POST /api/uploads accepts multipart field file. DELETE /api/uploads/{id} removes an imported policy. Mutations including reindex/reset require X-Rulebook-Action: manage and READ_ONLY=0. See /docs.
+

@@ -17,6 +17,7 @@ export default {
  async fetch(req,env) {
   const url=new URL(req.url),path=url.pathname;
   if(!path.startsWith("/api/")){
+    if(env.ASSETS)return env.ASSETS.fetch(req);
     const item=assets[path==="/" ? "/index.html":path];
     if(!Array.isArray(item))return new Response("Missing asset",{status:404});
     return new Response(Uint8Array.from(atob(item[1]),c=>c.charCodeAt(0)),{headers:{
@@ -30,7 +31,7 @@ export default {
   try {
     if(path==="/api/health" && req.method==="GET"){
       const r=await sql("SELECT count(*) AS n FROM policy_documents WHERE owner=?").first();
-      return json({status:"ok",search:"BM25 + TF-IDF cosine",read_only:false,llm_provider:"Extractive",reranker:false,document_count:bundled.length+r.n});
+      return json({status:"ok",search:"BM25 + TF-IDF cosine",read_only:false,generator:configured(env)?.provider||null,llm_provider:configured(env)?"Extractive + optional "+configured(env).provider:"Extractive",reranker:false,document_count:bundled.length+r.n});
     }
     if(path.startsWith("/api/uploads")){
       if(req.headers.get("X-Rulebook-Action")!=="manage"||(req.headers.get("Origin")&&req.headers.get("Origin")!==url.origin))return fail("Request denied",403);
@@ -54,11 +55,17 @@ export default {
     const {results}=await sql("SELECT payload FROM policy_documents WHERE owner=? ORDER BY rowid DESC").all();
     const all=[...results.map(r=>JSON.parse(r.payload)),...bundled];
     if(path==="/api/library")return json(all.map(r=>r.doc));
-    const {question,context,document_id}=await readJSON(req,65536)||{};
+    const {question,context,document_id,explain_with}=await readJSON(req,65536)||{};
     if(typeof question!=="string"||!question.trim()||question.length>2000)return fail("Use a question between 1 and 2000 characters.");
     const selected=document_id?all.filter(r=>r.doc.document_id===document_id):all;
     if(!selected.length)return fail("Document unavailable",404);
-    return json(answer(selected,question,Array.isArray(context)?context:[]));
+    const result=answer(selected,question,Array.isArray(context)?context:[]);
+    if(explain_with&&explain_with===configured(env)?.provider){
+      if(req.headers.get('Origin')!==url.origin||!req.headers.get('Content-Type')?.startsWith('application/json'))return fail("Request denied",403);
+      return json(await explain(result,question,env));
+    }
+    return json(result);
   }catch{return fail("Cloud library unavailable. Please retry.",503)}
  }
 };
+

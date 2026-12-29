@@ -1,32 +1,9 @@
-# Rulebook AI on Cloudflare Workers
+# Hosting the unified library
 
-The hosted app serves the React client and same-origin JSON routes from one ES module. PDF.js extracts text page by page in the browser. The server receives a filename and text, splits passages into overlapping windows of up to 120 words, and stores text, metadata and sparse term frequencies in D1. The eight fictional policies ship as a pre-indexed snapshot in the Worker. No original PDF or model API key is stored.
+The [local launcher](../README.md) and Worker share the Grand Library interface and API. Run `node cloud/build.mjs` from the root. The build generates `cloud/dist/server/index.js` and a separate `cloud/dist/public` static asset directory including the videos.
 
-For each question, the Worker limits candidates to the signed-in account and optional document ID, derives IDF weights from those candidates and combines BM25, cosine similarity on TF-IDF vectors, and heading and term coverage. It quotes the strongest passage or abstains. Only the sample supplementary fee discrepancy has a dedicated comparison rule. This version has no neural embedding model, external LLM or general contradiction detector. Search scans the small collection at query time.
+Serve the Worker behind an authenticated gateway that strips incoming identity headers and sets **oai-authenticated-user-id** from a verified session. Never expose the Worker directly or let callers set this header. Restrict access to approved users and configure request limits before enabling paid models. Route /api/* to the Worker first. Bind the static directory as **ASSETS**, bind D1 as **DB**, and apply drizzle/0000_library.sql once to a fresh database.
 
-## Build and verify
+Optional generation uses the same LLM_PROVIDER and model options as local setup. Store the key as a Worker secret. Never put it in public assets. The API uses owner-scoped document records. History and saved answers live separately in the browser. Avoid shared browser profiles.
 
-Use Node 22.13+ or 24. Run from the repository root in Bash.
-
-```sh
-cd frontend
-npm ci
-VITE_CLOUD=1 npm run build -- --outDir ../cloud/client --emptyOutDir
-cd ../cloud
-node build.mjs
-node --test checks.mjs
-```
-
-The tests exercise the built Worker with a local SQLite adapter, including two simulated owners and a cross-origin request. For Windows PowerShell use `$env:VITE_CLOUD="1"` before the frontend build and `Remove-Item Env:VITE_CLOUD` afterwards. The usual build targets local FastAPI.
-
-## Hosting contract
-
-Serve dist/server/index.js behind an authenticated gateway that strips client-supplied identity headers and sets oai-authenticated-user-id from a verified session. Direct exposure without this gateway allows impersonation. Bind a D1 database as DB. Apply drizzle/0000_library.sql once to a fresh database before serving traffic. Keep the gateway restricted to the owner. The managed deployment handles identity and migrations. A GitHub push runs checks separately from deployment.
-
-Imports are limited to 5 MiB in the UI, 80 pages, 120,000 characters, 1,200 passages, 800,000 serialized bytes per index, and 30 imports or 3,000,000 serialized bytes per owner. Scans require OCR. Deleting an upload removes the database record. Clear saved answers and history separately on shared browsers. Avoid sensitive documents.
-
-To refresh the sample snapshot after editing the fictional policies, run from the repository root with the Python dependencies installed and rebuild.
-
-```sh
-PYTHONPATH=backend python -c "import json,pathlib;from app.services.ingestion import ingest_documents;pathlib.Path('cloud/policies.json').write_text(json.dumps(ingest_documents(pathlib.Path('data/corpus')),ensure_ascii=False),encoding='utf8')"
-```
+Imports are limited to 5 MiB in the UI, 80 pages, 120,000 characters, 1,200 passages, 800,000 serialized bytes per index, and 30 imports or 3,000,000 serialized bytes per owner. Scans need OCR. The local database and D1 do not synchronize. A Git push does not provision cloud infrastructure.

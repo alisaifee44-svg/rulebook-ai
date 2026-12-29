@@ -78,3 +78,4 @@ for(const name of ['index.html',...modules.map(n=>dir+'/'+n)]){
  fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('?v=shelf','').replaceAll(/\/assets\/(?=[a-zA-Z0-9_.-]+\.(?:m?js|css)\b)/g,'/'+dir+'/'));
 }
 fs.writeFileSync('dist/edition.txt',dir);
+if(process.argv.includes('--connected'))(await import('./connect-build.mjs')).connect();
