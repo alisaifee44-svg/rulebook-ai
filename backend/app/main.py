@@ -11,7 +11,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+import shutil
+import subprocess
 from dotenv import load_dotenv
 
 # Load environment variables from .env if present
@@ -53,8 +54,8 @@ async def lifespan(app: FastAPI):
 
 # ─── App ─────────────────────────────────────────────────────────────────────
 app = FastAPI(
-    title="University Rulebook AI",
-    description="Evidence-based Q&A system over a university rulebook. Detects contradictions and reports insufficient evidence — never hallucinates.",
+    title="Rulebook AI",
+    description="Compatibility API. Grand Library performs search and review in the browser.",
     version="4.0.0",
     lifespan=lifespan,
 )
@@ -74,15 +75,14 @@ from app.api.imports import router as imports_router
 app.include_router(imports_router)
 app.include_router(router)
 
-# ─── Serve frontend static build (optional) ──────────────────────────────────
-frontend_build = Path("../frontend/dist")
-if frontend_build.exists():
-    app.mount("/assets", StaticFiles(directory=str(frontend_build / "assets")), name="assets")
-
-    @app.get("/", include_in_schema=False)
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def serve_frontend(full_path: str = ""):
-        index_file = frontend_build / "index.html"
-        if index_file.exists():
-            return FileResponse(str(index_file))
-        return {"message": "Frontend not built. Run: cd frontend && npm run build"}
+# Existing Python installations serve the same build as the public site.
+library = Path(__file__).resolve().parents[2] / "grand-library"
+if library.is_dir():
+    if shutil.which("node"):
+        subprocess.run(["node", "build.mjs"], cwd=library, check=True)
+    if (library / "dist" / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=library / "dist", html=True), name="library")
+    else:
+        @app.get("/", include_in_schema=False)
+        async def setup_help():
+            return {"message": "Install Node.js 22 or newer and run node grand-library/start.mjs from the project root."}

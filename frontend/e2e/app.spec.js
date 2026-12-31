@@ -16,7 +16,7 @@ test("Upload, scope, retrieve, cite and remove a new file", async ({
     });
   await button("Ask this document").click();
   await page
-    .getByLabel("Your question")
+    .getByLabel("Search the library")
     .fill("When does the ceramics studio open?");
   await button("Submit question").click();
   await expect(page.locator("article")).toContainText("09:45");
@@ -32,10 +32,11 @@ test("Narrow screen, appearance persistence and conflicting sources", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByLabel("Choose theme").click();
-  await page.getByRole("button", { name: "Midnight" }).click();
+  await page.getByRole("button", { name: "Night" }).click();
   await page.reload();
-  await expect(page.locator("body")).toHaveAttribute("data-theme", "Midnight");
-  await page.getByText("How much is the supplementary exam fee?").click();
+  await expect(page.locator("body")).toHaveAttribute("data-theme", "Night");
+  await page.getByLabel("Search the library").fill("How much is the supplementary exam fee?");
+  await page.getByRole("button", {name:"Submit question"}).click();
   await expect(page.locator(".compare").first()).toContainText("₹750");
   await expect(page.locator(".compare").first()).toContainText("₹500");
   expect(

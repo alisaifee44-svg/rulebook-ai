@@ -1,8 +1,8 @@
 {
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
-    "dev": "vite",
+    "build": "node build.mjs",
+    "dev": "node ../grand-library/start.mjs",
     "test": "vitest run tests",
     "e2e": "playwright test"
   },

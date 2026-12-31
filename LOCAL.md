@@ -1,3 +1,5 @@
+> **Historical reference only.** For current installation and usage, see [Rulebook AI](README.md).
+
 # Rulebook AI · Python edition
 
 For the current public interface, open the [Grand Library](https://rulebook.artisticchutney64.chatgpt.site/) or follow the [quick start](README.md). This guide covers the separate Python application.

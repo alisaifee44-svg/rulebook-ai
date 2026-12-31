@@ -1,3 +1,5 @@
+> **Historical reference only.** For current installation and usage, see [Rulebook AI](../README.md).
+
 # Rulebook AI on Cloudflare Workers
 
 The hosted app serves the React client and same-origin JSON routes from one ES module. PDF.js extracts text page by page in the browser. The server receives a filename and text, splits passages into overlapping windows of up to 120 words, and stores text, metadata and sparse term frequencies in D1. The eight fictional policies ship as a pre-indexed snapshot in the Worker. No original PDF or model API key is stored.

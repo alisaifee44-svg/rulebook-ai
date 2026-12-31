@@ -11,6 +11,7 @@ node build.mjs
 node check.mjs
 node check-review.mjs
 node check-limits.mjs
+node check-ocr.mjs
 node check-assistant.mjs
 node check-deep.mjs
 ```
@@ -34,7 +35,7 @@ The checks cover retrieval, sample conflicts, low evidence, imported text, remov
 | assistant.mjs, deep-review.mjs | Optional answer providers, document batching and evidence checks |
 | cinema/ | Optional render source for the four silent 12-second loops |
 
-The build transforms specific strings in the bundled client. Replacing the bundle requires checking those mappings and rerunning the tests. The separate TypeScript frontend in the repository root belongs to the server editions.
+The build transforms specific strings in the bundled client. Replacing the bundle requires checking those mappings and rerunning the tests.
 
 To regenerate the included videos on Linux, install FFmpeg, a C++ compiler and Cairo, then run `bash cinema/render.sh morning afternoon evening night` here. This overwrites the four MP4 files. Normal use needs no rendering tools.
 
@@ -43,3 +44,7 @@ To regenerate the included videos on Linux, install FFmpeg, a C++ compiler and C
 See the [review guide](REVIEW.md) for scan behavior, limits, privacy, provider consent and the optional local HTTP service. The static app needs no separate backend. Serve the OCR language file as a gzip file without adding a Content-Encoding header.
 
 The assistant and deep review tests use simulated responses. For an end-to-end smoke test, import a scanned English PDF with a conflicting limit on the first and last pages. Check both original page numbers, then keep and download a suggestion.
+
+## Compatibility
+
+Older Windows shortcuts call the same launcher. Docker serves the same build on localhost port 8000. Existing Python installations can serve the same interface with Node.js available. Search, uploads and review still run in the browser. The older server APIs, evaluation fixtures and client source remain in Git for reference and are excluded from the app ZIP.

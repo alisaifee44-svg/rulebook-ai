@@ -1,4 +1,4 @@
-// Standalone browser edition. Serve only generated files on loopback.
+// Local Rulebook launcher. Serve only generated files on loopback.
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,8 @@ const server=createServer((req,res)=>{
  }
  res.writeHead(200,{...headers,'Content-Length':bytes.length}).end(bytes);
 });
-server.listen(0,'127.0.0.1',()=>{
+const container=process.argv.includes('--container');
+server.listen(container?8000:0,container?'0.0.0.0':'127.0.0.1',()=>{
  const url='http://127.0.0.1:'+server.address().port;
  console.log('Open '+url+'   |   Press Ctrl+C to stop.');
  if(process.argv.includes('--open')&&process.platform==='win32')

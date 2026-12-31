@@ -37,14 +37,16 @@ Scans can misread numbers, and checks can miss exceptions. Verify the original w
 
 ## Run locally
 
-Install [Node.js 22 or newer](https://nodejs.org/), then extract the [project ZIP](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/main.zip). On Windows, double-click **Open-Grand-Library.bat**. On macOS or Linux, run the following from the project folder.
+Install [Node.js 22 or newer](https://nodejs.org/), then extract the [project ZIP](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/main.zip). On Windows, double-click **Start-Rulebook.bat**. On macOS or Linux, run the following from the project folder.
 
 ```sh
 node grand-library/start.mjs
 ```
 
-Open the printed address and leave the terminal running. Press Ctrl+C to stop. The browser edition includes its dependencies.
+Open the printed address and leave the terminal running. Press Ctrl+C to stop. The local app uses the same Grand Library interface, OCR, search and review tools as the public site. No Python, database setup or npm install is required.
 
-## Repository guide
+## Updating an older installation
 
-The [Grand Library](grand-library/) powers the public site. The [Python application](LOCAL.md) and [private cloud edition](cloud/README.md) are separate projects with their own setup instructions. The [Python evaluation](EVALUATION.md) covers the Python edition only.
+Extract the ZIP into a fresh folder so old launchers do not remain alongside the new one. Keep any documents you saved in your previous installation. Rulebook does not automatically migrate old server libraries. Import the original documents through **Review rules**.
+
+[Build and test the app](grand-library/README.md) · [Review methods and limitations](grand-library/REVIEW.md)

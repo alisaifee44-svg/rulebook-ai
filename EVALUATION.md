@@ -1,3 +1,5 @@
+> **Historical reference only.** For current installation and usage, see [Rulebook AI](README.md).
+
 # Reproducing the 4.0 local checks
 
 The scores below use the offline LSA hybrid with the deterministic answer provider. No external generation or pretrained cross-encoder scores are claimed. From the extracted root, use the Python environment containing backend/requirements-local.txt. Set OPENBLAS_NUM_THREADS=1 to minimize CPU oversubscription.
