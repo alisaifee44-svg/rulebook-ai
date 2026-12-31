@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 await import('./build.mjs');
 await import('./check.mjs');
-const mime={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',mjs:'text/javascript',woff:'font/woff',woff2:'font/woff2',webp:'image/webp',mp4:'video/mp4'};
+const mime={gz:'application/gzip',html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',mjs:'text/javascript',woff:'font/woff',woff2:'font/woff2',webp:'image/webp',mp4:'video/mp4'};
 const assets=new Map();
 for(const entry of readdirSync('dist',{recursive:true})){
  const type=mime[entry.split('.').pop()];

@@ -1,3 +1,4 @@
+import {maxBytes,fileHint,sizeError} from './limits.mjs';
 import {additions} from './collection.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -7,12 +8,18 @@ assert.ok(samples.every(d=>d.is_synthetic && !d.uploaded));
 samples[7].document_title='Demo University Academic Standing';
 samples.push(...additions);
 fs.cpSync('client','dist',{recursive:true});
-for(const file of ['reader.mjs','search.mjs'])fs.copyFileSync(file,'dist/assets/'+file);
+for(const file of ['reader.mjs','search.mjs','limits.mjs'])fs.copyFileSync(file,'dist/assets/'+file);
 fs.writeFileSync('dist/assets/samples.mjs','export default '+JSON.stringify(samples));
 const js='dist/assets/index-D9R1MVEL.js';
 let code=fs.readFileSync(js,'utf8');
 assert.equal(code.split('fetch(zr+').length,5);
-code=code.replaceAll('fetch(zr+','rulebookRequest(')
+assert.ok(code.includes('M.size>5242880')&&code.includes('.extract(M):K'));
+code=code.replace('M.size>5242880','M.size>'+maxBytes)
+ .replace('Choose a file under 5 MB.',sizeError)
+ .replace('PDF, TXT or MD · 5 MB max',fileHint)
+ .replace('"Indexed "+ee.sections.length+" sections."','"Indexed "+ee.sections.length+" sections. "+ee.coverage')
+ .replace('.extract(M):K' ,'.extract(M,_):K')
+ .replaceAll('fetch(zr+','rulebookRequest(')
  .replace(' from the server?', ' from this tab?')
  .replace('The server could not read this file.', 'Could not read this file.')
  .replace('Only extracted text and its index are saved to your cloud library','Imports clear on refresh. Answer history stays in this browser.')

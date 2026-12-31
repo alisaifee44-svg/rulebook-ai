@@ -37,25 +37,21 @@ export const spaces={'Document library':'Library',History:'History','Saved answe
 export function useRoom(React,ref,title){
  const tab=spaces[title]||'Explore';
  const prev=React.useRef('Explore');
+ const page=React.useRef(null);
  React.useLayoutEffect(()=>{
   const box=ref.current;
   const room=spaces[title];
   const work=document.querySelector('.workspace');
   const before=prev.current;
   prev.current=tab;
-  if(room&&tab!==before&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-   const order=['Explore','Library','History','Saved'];
-   const dx=order.indexOf(tab)>order.indexOf(before)?32:-32;
-   const panel=box.firstElementChild;
-   panel.getAnimations().filter(a=>a.id==='enter-room').forEach(a=>a.cancel());
-   panel.animate([{opacity:.22,transform:'translateX('+dx+'px)'},{opacity:1,transform:'none'}],
-     {id:'enter-room',duration:255,easing:'cubic-bezier(.22,.74,.24,1)'});
-  }
+  const panel=box.firstElementChild;
+  if(!title&&before!=='Explore'&&page.current)turn(page.current,before,tab);
   work.inert=!!room;
   if(!title){box.close();return}
   if(box.open&&box.matches(':modal')===!!room)box.close();
   if(!box.open)room?box.show():box.showModal();
-  box.firstElementChild.scrollTop=0;
+  panel.scrollTop=0;
+  if(room&&tab!==before){page.current=panel.getBoundingClientRect();turn(page.current,before,tab)}
   if(room&&!box.contains(document.activeElement))box.querySelector('.close')?.focus({preventScroll:true});
  },[title]);
  return tab;
@@ -68,24 +64,27 @@ export function choices(f,modes,selected,change,clock){
    f.jsxs('span',{children:[m,f.jsx('small',{children:hints[m]})]}),selected===m&&f.jsx('span',{'aria-hidden':true,children:'✓'})]
  },m)),f.jsx('button',{className:'motion-toggle',onClick:()=>clock.toggle(!clock.still),children:clock.still?'Resume library motion':'Pause library motion'})]});
 }
-// A single composited streak travels in navigation order. No snapshots or live blur.
-let transit;
-export function passage(from,to,commit){
- transit?.cancel();
- if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.dataset.still==='true')return commit();
- const order=['Explore','Library','History','Saved'];
- const dir=order.indexOf(to)>order.indexOf(from)?1:-1;
- const band=document.createElement('div');
- band.className='passage';
- band.setAttribute('aria-hidden','true');
- document.body.append(band);
- const animation=band.animate([
-  {transform:'translate3d('+(-100*dir)+'%,0,0)',opacity:.35},
-  {transform:'translate3d(0,0,0)',opacity:1,offset:.43},
-  {transform:'translate3d('+(100*dir)+'%,0,0)',opacity:0}
- ],{duration:410,easing:'cubic-bezier(.29,.52,.32,1)'});
- let timer=setTimeout(commit,78);
- const dispose=()=>{band.remove();if(transit?.band===band)transit=null};
- animation.onfinish=dispose;
- transit={band,cancel(){clearTimeout(timer);animation.cancel();dispose()}};
+// Animate a separate paper leaf so navigation and scrolling stay responsive.
+let flight;
+const chapters=['Explore','Library','History','Saved'];
+function turn(bounds,from,to){
+ flight?.cancel();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.dataset.still==='true')return;
+ const {left,top,width,height}=bounds;
+ if(!width||!height)return;
+ const forward=chapters.indexOf(to)>chapters.indexOf(from);
+ const narrow=matchMedia('(max-width: 800px)').matches;
+ const leaf=document.createElement('div');
+ leaf.className='turn-leaf';
+ leaf.setAttribute('aria-hidden','true');
+ Object.assign(leaf.style,{left:(left+(narrow?0:width/2)*(forward?1:0))+'px',top:top+'px',
+  width:width/(narrow?1:2)+'px',height:height+'px',transformOrigin:forward?'left center':'right center'});
+ document.body.append(leaf);
+ const pose=angle=>'perspective(1600px) rotateY('+angle*(forward?-1:1)+'deg)';
+ const anim=leaf.animate([{transform:pose(0),opacity:.96},{transform:pose(60),opacity:1,offset:.35},
+  {transform:pose(narrow?98:156),opacity:.88,offset:.81},{transform:pose(narrow?108:180),opacity:0}],
+  {duration:narrow?300:440,easing:'cubic-bezier(.32,.06,.24,1)'});
+ const clear=()=>{leaf.remove();if(flight===anim)flight=null};
+ anim.oncancel=anim.onfinish=clear;
+ flight=anim;
 }

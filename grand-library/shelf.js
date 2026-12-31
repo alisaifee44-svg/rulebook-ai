@@ -96,7 +96,7 @@ function unfold(spine,doc,open,ask){
 }
 
 function flights(f,docs,open,ask){
- const travelers=[['sample-1','#80384a',2],['sample-6','#175656',4],['sample-3','#373768',0]];
+ const travelers=[['sample-1','#80384a',2],['sample-6','#175656',4],['sample-3','#373768',0],['sample-5','#405137',3],['sample-4','#924923',1],['sample-7','#58344e',5]];
  return f.jsx('div',{className:'flights',children:travelers.map(([id,color,icon],n)=>{
   const doc=docs.find(d=>d.document_id===id);
   if(!doc)return null;

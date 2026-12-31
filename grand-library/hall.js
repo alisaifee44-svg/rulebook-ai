@@ -34,7 +34,7 @@ function attach(room){
    video.onplaying=e=>e.target.classList.add('rolling');
    video.onerror=e=>e.target.classList.remove('rolling');
    layer.append(video);
-   video.src='/atrium-'+layer.className+'.mp4';
+   video.src='/solstice-'+layer.className+'.mp4';
   }
   video.play().catch(()=>{});
  }

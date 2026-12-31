@@ -1,3 +1,5 @@
+import {partSize,maxText,textError} from './limits.mjs';
+import {assist} from "./assistant.mjs";
 import {index,answer} from "./search.mjs";
 import policies from "./samples.mjs";
 const docs=policies.map(index);
@@ -9,18 +11,20 @@ export async function request(path,{body,method='GET',signal}={}){
   if(path==='/api/health') return Response.json({status:"ok",search:"BM25 + TF-IDF cosine",read_only:false,llm_provider:"Extractive · in browser",reranker:false,document_count:docs.length});
   if(path==='/api/uploads' && method==='POST'){
     const {name,pages}=data;
-    if(!name||!Array.isArray(pages)||pages.length>80||pages.join('').length>120000)return fail('Choose a shorter file.');
-    const sections=pages.flatMap((p,i)=>p.trim()?[{section_title:'Page '+(i+1),section_number:String(i+1),page_number:i+1,content:p.trim()}]:[]);
-    const doc={document_id:crypto.randomUUID(),uploaded:true,document_title:name,sections};
+    if(!name||!Array.isArray(pages)||pages.some(p=>typeof p!=='string'))return fail('Invalid document.');
+    if(pages.reduce((total,p)=>total+p.length,0)>maxText)return fail(textError);
+    if(docs.length>=policies.length+10)return fail('Remove one of the 10 imported files before adding another.');
+    const sections=pages.flatMap((p,i)=>p.trim()?[{section_title:(pages.length>partSize?'Part '+Math.ceil((i+1)/partSize)+' · ':'')+'Page '+(i+1),section_number:String(i+1),page_number:i+1,content:p.trim()}]:[]);
+    const doc={document_id:crypto.randomUUID(),uploaded:true,coverage:data.coverage||"",document_title:name,sections};
     const record=index(doc);
     if(!record.chunks.length)return fail("No readable text found.");
-    if(record.chunks.length>1200||docs.length>=policies.length+10)return fail("Try a smaller file or remove a previous import.");
     docs.unshift(record);
     return Response.json(doc,{status:201});
   }
   if(path.startsWith('/api/uploads/')&&method==='DELETE'){
     const pos=docs.findIndex(r=>r.doc.uploaded&&r.doc.document_id===path.split('/').pop());
     if(pos<0)return fail('Document unavailable',404);
+    if(typeof document!=='undefined')(await import('./review-ui.mjs')).forgetReview(docs[pos].doc.document_id);
     docs.splice(pos,1);
     return Response.json({removed:true});
   }
@@ -29,7 +33,9 @@ export async function request(path,{body,method='GET',signal}={}){
     if(!question?.trim()||question.length>2000)return fail('Enter a question of up to 2,000 characters.');
     const selected=document_id?docs.filter(r=>r.doc.document_id===document_id):docs;
     if(!selected.length)return fail('Import this document again in this tab.',404);
-    return Response.json(answer(selected,question,context||[]));
+    const result=answer(selected,question,context||[]);
+    if(document_id&&result.response_type==="INSUFFICIENT")result.answer="I could not find enough evidence in "+selected[0].doc.document_title+". Clear the document selection with the × next to its name to search All documents.";
+    return Response.json(result.llm_provider==="Rule review"?result:await assist(result,question,signal));
   }
   return fail('Unavailable',404);
 }

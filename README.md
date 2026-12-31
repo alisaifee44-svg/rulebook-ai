@@ -1,47 +1,50 @@
 # Rulebook AI
 
-**Ask a question, read the relevant clause, and check the answer against the original document.**
+[**Open Rulebook AI**](https://rulebook.artisticchutney64.chatgpt.site/) · [Download ZIP](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/main.zip) · [Technical guide](grand-library/README.md) · [Review methods](grand-library/REVIEW.md)
 
-[Open the Grand Library](https://rulebook.artisticchutney64.chatgpt.site/) · [Download the project](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/main.zip) · [Technical guide](grand-library/README.md)
+Find conflicting rules, missing instructions and unusual wording in policies and handbooks. Read the evidence beside each finding, edit suggested fixes and export a revision list.
 
-[![The Grand Library with morning light coming through the vaulted windows](grand-library/morning.webp)](https://rulebook.artisticchutney64.chatgpt.site/)
+[![Morning light in Rulebook AI’s Grand Library](grand-library/morning.webp)](https://rulebook.artisticchutney64.chatgpt.site/)
 
-## Try it in your browser
+## Try a review in under a minute
 
-Open the [live project](https://rulebook.artisticchutney64.chatgpt.site/) without signing in or entering an API key. Search 16 fictional documents or import a text-based PDF, TXT or Markdown file.
+1. Open the [Grand Library](https://rulebook.artisticchutney64.chatgpt.site/) and choose **Review rules**. The fictional camera club guide is ready to use.
+2. Select **7 days or 14 days?** Compare the two loan periods and their source clauses.
+3. Choose **Edit fix** to write your own revision, or **Keep suggestion** to save the proposed change. Select **Download revision list** to take your notes with you.
 
-| Ask | What to check |
+To review your own rules, select **Import file**. Add a second document to check for differences between versions. The original files stay unchanged.
+
+## What you can do
+
+| Task | How it works |
 | --- | --- |
-| When is rent due? | Open the cited clause in the Maple House rental agreement. |
-| When do the tennis courts close? | Compare weekday and weekend hours at Orchard Courts. |
-| How much is the supplementary exam fee? | Inspect both sample provisions for the conflicting ₹500 and ₹750 fees. |
+| Ask a question | Search 16 fictional rulebooks or your own imports. Open the quoted section to verify the answer. |
+| Read a scan | English OCR runs in your browser for scanned pages. Long PDFs are processed in 50-page groups with original page numbers. |
+| Check a policy | Local checks flag issues such as conflicting amounts, unclear deadlines and invalid dates. Review each suggestion in context. |
+| Read comfortably | The library follows your local time across four scenes. Choose a theme or pause motion at any time. |
 
-Hover over a flying book to open its cover. Select it to read the document, turn pages, or choose **Ask this book** to narrow the search. Appearance follows your local clock across Morning, Afternoon, Evening and Night. You can also choose a scene or pause background motion.
+**Import limits** — PDF, TXT and Markdown, up to 100 MB and 3 million extracted characters per document. Keep up to ten imports in one tab. There is no fixed PDF page limit. Scan speed varies by device and print quality.
 
-## How answers work
+## Privacy and AI
 
-The public edition uses **extractive question answering**. It ranks passages with BM25, TF-IDF cosine similarity and query coverage, then quotes the strongest match with its source. It can report insufficient evidence. The fee conflict is a targeted sample check. Always read the original clause before relying on an answer.
+Local search, OCR and rule checks work without an account or API key. Imports and review decisions clear on refresh. History and saved excerpts can remain on the device, so clear them separately on shared computers.
 
-Imported documents stay in the current browser tab and clear on refresh. History and saved excerpts may persist on the device. Clear them separately on a shared computer. Image-only scans need OCR first.
+- **Source search** ranks passages locally using BM25, TF-IDF cosine similarity and query coverage.
+- **Browser AI** uses an installed language model on supported browsers.
+- **Puter AI** is optional. Online questions share the question and up to three matching excerpts. Confirming a full AI review shares all extracted text from the selected documents with Puter and its model provider. Account limits or charges may apply.
 
-## Run the final interface locally
+Scans can misread numbers, and checks can miss exceptions. Verify the original wording before acting on a finding. [Read about coverage and limits](grand-library/REVIEW.md).
 
-Install [Node.js 22 or newer](https://nodejs.org/), extract the full ZIP, then double-click **Open-Grand-Library.bat** on Windows. On macOS or Linux, run this from the extracted project folder and open the printed address.
+## Run locally
+
+Install [Node.js 22 or newer](https://nodejs.org/), then extract the [project ZIP](https://github.com/alisaifee44-svg/rulebook-ai/archive/refs/heads/main.zip). On Windows, double-click **Open-Grand-Library.bat**. On macOS or Linux, run the following from the project folder.
 
 ```sh
 node grand-library/start.mjs
 ```
 
-The launcher builds the library, runs checks and serves it on your computer. Keep the terminal open. Press Ctrl+C to stop. No npm install, Python setup or database is required for this edition.
+Open the printed address and leave the terminal running. Press Ctrl+C to stop. The browser edition includes its dependencies.
 
-## Choose an edition
+## Repository guide
 
-| Edition | Where it runs | Answer engine |
-| --- | --- | --- |
-| [Grand Library](grand-library/) | Public site or local browser | Extractive search with citations and tab-local imports |
-| [Python application](LOCAL.md) | Single-user FastAPI server with a separate interface | Hybrid retrieval with optional OpenAI or Gemini adapters |
-| [Private cloud](cloud/README.md) | Cloudflare Worker and D1 | Extractive search with persistent, authenticated storage |
-
-The public link runs the Grand Library. Generative AI is optional in the Python application and requires a compatible SDK, model and key. Its default provider is local. No external model is connected to the public site.
-
-[Python evaluation](EVALUATION.md) · [Browser checks](grand-library/check.mjs) · [Search implementation](grand-library/search.mjs)
+The [Grand Library](grand-library/) powers the public site. The [Python application](LOCAL.md) and [private cloud edition](cloud/README.md) are separate projects with their own setup instructions. The [Python evaluation](EVALUATION.md) covers the Python edition only.

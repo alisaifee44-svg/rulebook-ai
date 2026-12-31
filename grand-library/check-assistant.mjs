@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {Control,assist,remaining} from './assistant.mjs';
+const result={response_type:'SUPPORTED',answer:'Original',evidence:Array.from({length:4},()=>({text:'x'.repeat(1400)}))};
+const element=(tag,props)=>props;
+const dialog={open:true,close(){this.open=false}};
+const picker=()=>Control({f:{jsx:element,jsxs:element},G:{useReducer:()=>[],useRef:()=>({current:dialog}),useEffect(){}}}).children.find(el=>el?.className==='assistant-picker').children[0].children;
+assert.equal(await assist(result,'question'),result);
+globalThis.puter={auth:{signIn:async()=>{},isSignedIn:()=>true},ai:{chat:async messages=>{
+ const input=JSON.parse(messages[1].content);
+ assert.equal(input.passages.length,3);
+ assert.equal(input.passages[0].text.length,1100);
+ return {message:{content:'Answer [2]'}};
+}}};
+await picker()[4].onClick();
+assert.equal((await assist(result,'question')).answer,'Answer [2]');
+assert.equal(await assist({...result,response_type:'INSUFFICIENT'},'question').then(r=>r.answer),'Original');
+puter.ai.chat=async()=>{throw {status:429,retry_after:60}};
+assert.match((await assist(result,'question')).warning,/limit reached/);
+assert.equal(await assist(result,'question'),result);
+assert.equal(remaining(60000,0),'00:01:00');
+assert.equal(picker()[4].disabled,true);
+console.log('Simulated Puter sign-in, excerpt limits, citation, rate limit and fallback passed');

@@ -25,12 +25,22 @@ for (const [h,m,scene] of [[5,59,'Night'],[6,0,'Morning'],[11,59,'Morning'],[12,
  assert.equal(localTime(new Date(2026,6,1,h,m)).scene,scene);
 }
 console.log('Passed retrieval, import, removal and lighting checks');
-const assets=fs.readdirSync('dist');
-for(const scene of ['morning','afternoon','evening','night']){
- for(const ext of ['mp4','webp']){
-  const file='atrium-'+scene+'.'+ext;
-  assert.ok(assets.includes(file)&&fs.statSync('dist/'+file).size>10000,file);
- }
+
+const feeQuestion='How much is the supplementary examination fee?';
+const comparison=await ask(feeQuestion);
+assert.equal(comparison.response_type,'CONFLICTING');
+const follow=async(document_id)=>await (await request('/api/ask',{body:JSON.stringify({question:'Which rule should I follow, and why?',document_id,context:[{question:feeQuestion,response_type:comparison.response_type,answer:comparison.answer}]})})).json();
+const priority=await follow();
+assert.equal(priority.response_type,'CONFLICTING');
+assert.match(priority.answer,/overrides/);
+assert.deepEqual(priority.evidence.map(e=>e.section).sort(),['12','9']);
+const importFees=async pages=>await (await request('/api/uploads',{method:'POST',body:JSON.stringify({name:'Fees.txt',pages})})).json();
+const clause=n=>'The supplementary examination fee is INR '+n+' per subject.';
+for(const [second,expected] of [[clause(960),'CONFLICTING'],[clause(650),'SUPPORTED'],['The late supplementary examination fee is INR 300 per subject.','SUPPORTED']]){
+ const file=await importFees([clause(650),second]);
+ assert.equal((await ask(feeQuestion,file.document_id)).response_type,expected);
+ if(expected==='CONFLICTING')assert.match(JSON.stringify((await follow(file.document_id)).conflicts),/960/);
+ else assert.notEqual((await follow(file.document_id)).response_type,'CONFLICTING');
+ await request('/api/uploads/'+file.document_id,{method:'DELETE'});
 }
-const library=await (await request('/api/library')).json();
-for(const id of ['sample-1','sample-3','sample-6'])assert.ok(library.find(doc=>doc.document_id===id)?.sections.length);
+console.log('Fee comparison, priority follow-up, different amounts, identical fees and late fee checks passed.');

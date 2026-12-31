@@ -41,8 +41,8 @@ int main(int argc,char**argv){
   auto surf=cairo_image_surface_create_for_data(out,1,W,H,W*4);c=cairo_create(surf);
   // Soft-edged shafts through high windows with shifting occlusion.
   for(int j=0;j<7;j++){
-   double start=185+33*j,dx=H*(1.17+.13*sin(t+j*.12))*(theme==1?.64:1);
-   double strength=(.052+.041*sin(t*2+j*.8))*(theme==3?.7:1);
+   double start=(theme==0?70+46*j+40*sin(t):185+33*j),dx=H*(1.17+(theme==0?.29:.17)*sin(t+j*.12))*(theme==1?.64:1);
+   double strength=(.052+.041*sin(t*2+j*.8))*(theme==3?.75:theme==0?2.25:1.25);
    for(int k=-14;k<=14;k++){
     double u=start+2*k;
     if(right)u=W-u;
@@ -54,22 +54,27 @@ int main(int argc,char**argv){
   if(theme>=2)for(int i=0;i<14;i++)candle((i%2?W-1:0)+(i%2?-1:1)*(155+((i*137)%334)),160+(i*81)%420,.44+(i%5)*.19,i*3.7);
   for(int i=0;i<8;i++)halo((i%2?W-1:0)+(i%2?-1:1)*(90+((i*83)%320)),180+(i*119)%365,145,.13+.11*sin(t*3+i));
   // Render seasonal particles into the loop so no JS paint task competes with input.
-  for(int i=0;i<94;i++){
+  if(theme==0){
+   halo(132+120*sin(t),200+50*cos(2*t),350,.35+.22*sin(t*2));
+   for(int i=0;i<5;i++)halo(260+90*i+90*sin(t),240+44*i,40+i*23,.16+.1*cos(t*3+i));
+  }
+  for(int i=0;i<128;i++){
    double p=i*2.39,z=.5+(i%9)*.09;
    double x=36+(i*173)%1450+z*(24*sin(t+p)+16*sin(2*t+p));
    double y=26+(i*97)%800+z*30*cos(t+p);
    double a=.52+.38*sin(3*t+p);
-   if(i<16&&(theme==1||theme==2)){
+   if(i<(theme==0?22:19)&&theme!=3){
     y=fmod(i*83+H*t/(2*M_PI),H);
-    x+=42*sin(t*2+p);
-    double dx=z*7*cos(t*3+p),dy=z*6*sin(t*2+p);
-    colour(theme==1?0xf7c7ff:0xff9436,a);
+    x+=(theme==0?115:60)*sin(t*2+p);
+    double dx=z*10*cos(t*3+p),dy=z*6*sin(t*2+p);
+    colour(theme==0?(i%2?0xc1d96c:0xffd362):theme==1?0xf7c7ff:0xff9436,.4+.55*a);
     cairo_move_to(c,x-dx,y-dy);cairo_curve_to(c,x+dy,y-dx,x+dy,y-dx,x+dx,y+dy);
     cairo_curve_to(c,x-dy,y+dx,x-dy,y+dx,x-dx,y-dy);cairo_fill(c);
    }else{
-    if(theme==3&&i%4==0)halo(x,y,12*z,a);
+    if(theme==0){x+=72*sin(t+p);y+=42*cos(2*t+p);if(i%3==0)halo(x,y,15*z,a);}
+    if(theme==3&&i%3==0){x+=40*sin(2*t+p);y+=42*cos(3*t+p);halo(x,y,22*z,a);}
     colour(theme==3?0xc3fefa:0xffefba,a);
-    cairo_arc(c,x,y,1.7*z,0,6.29);cairo_fill(c);
+    cairo_arc(c,x,y,2.3*z,0,6.29);cairo_fill(c);
    }
   }
   cairo_surface_flush(surf);fwrite(out,1,sizeof out,stdout);cairo_destroy(c);cairo_surface_destroy(surf);

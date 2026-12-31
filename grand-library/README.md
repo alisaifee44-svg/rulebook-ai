@@ -9,6 +9,10 @@ Run `node start.mjs` from this directory with Node.js 22 or newer. The server ch
 ```sh
 node build.mjs
 node check.mjs
+node check-review.mjs
+node check-limits.mjs
+node check-assistant.mjs
+node check-deep.mjs
 ```
 
 Deploy the contents of `dist/` at a website root over HTTPS. Opening index.html directly from disk or serving it under a project subpath will break absolute asset URLs. Use a clean build directory for deployment.
@@ -25,16 +29,17 @@ The checks cover retrieval, sample conflicts, low evidence, imported text, remov
 | reader.mjs, search.mjs | In-tab document store, retrieval and answer selection |
 | hall.js, light.mjs, sky.css | Video playback, local clock, navigation and motion |
 | shelf.js, volume.js | Interactive reader, flying books and animated logo |
+| client/ocr/ | Bundled English Tesseract data, browser worker, portable and SIMD recognition engines |
+| review.mjs, review-worker.mjs, review-ui.mjs | Local rule checks, background analysis and revision list |
+| assistant.mjs, deep-review.mjs | Optional answer providers, document batching and evidence checks |
 | cinema/ | Optional render source for the four silent 12-second loops |
 
 The build transforms specific strings in the bundled client. Replacing the bundle requires checking those mappings and rerunning the tests. The separate TypeScript frontend in the repository root belongs to the server editions.
 
 To regenerate the included videos on Linux, install FFmpeg, a C++ compiler and Cairo, then run `bash cinema/render.sh morning afternoon evening night` here. This overwrites the four MP4 files. Normal use needs no rendering tools.
 
-## Import limits
+## Imports and review
 
-Up to ten imported documents per tab. Use text-based files up to 5 MiB, 80 pages and 120,000 characters each. PDF extraction can lose layout. The browser may retain answers and excerpts after you remove an import.
+See the [review guide](REVIEW.md) for scan behavior, limits, privacy, provider consent and the optional local HTTP service. The static app needs no separate backend. Serve the OCR language file as a gzip file without adding a Content-Encoding header.
 
-## Generative answers
-
-The browser edition never requires a model key. For the separate server implementation, see [provider selection](../backend/app/services/llm.py) and [local setup](../LOCAL.md). Keep secrets in backend/.env only. External providers may receive your question and retrieved content. Check model availability and compatibility before using a provider.
+The assistant and deep review tests use simulated responses. For an end-to-end smoke test, import a scanned English PDF with a conflicting limit on the first and last pages. Check both original page numbers, then keep and download a suggestion.
